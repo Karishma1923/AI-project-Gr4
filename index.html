@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🤖 AI Robot Helper Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1a73e8;
+    --blue-light: #d2e3fc;
+    --blue-mid: #4a90d9;
+    --yellow: #fbbc04;
+    --yellow-light: #fff9db;
+    --green: #34a853;
+    --green-light: #d4edda;
+    --orange: #ff6d00;
+    --purple: #9c27b0;
+    --pink: #e91e63;
+    --red: #ea4335;
+    --white: #ffffff;
+    --bg: #f0f6ff;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text-light: #555;
+    --radius: 20px;
+    --shadow: 0 4px 20px rgba(26,115,232,0.15);
+    --shadow-hover: 0 8px 30px rgba(26,115,232,0.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* TOP BAR */
+  #topbar {
+    background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+    padding: 12px 20px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  #topbar h1 { font-family: 'Fredoka One', cursive; color: white; font-size: 1.4rem; letter-spacing: 0.5px; flex: 1; }
+  .topbar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  #pdf-btn {
+    background: var(--yellow); color: #333;
+    border: none; border-radius: 30px; padding: 8px 16px;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.85rem;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+  }
+  #pdf-btn:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+
+  #teacher-btn {
+    background: rgba(255,255,255,0.2); color: white;
+    border: 2px solid rgba(255,255,255,0.5); border-radius: 30px; padding: 8px 16px;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  #teacher-btn:hover { background: rgba(255,255,255,0.35); }
+
+  /* TAB NAV */
+  #tab-nav {
+    background: white; display: flex; overflow-x: auto; gap: 4px;
+    padding: 10px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); scrollbar-width: none;
+  }
+  #tab-nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0; background: #f0f6ff; border: 2.5px solid transparent;
+    border-radius: 30px; padding: 8px 16px;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.82rem;
+    cursor: pointer; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    color: var(--text-light); white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--blue-light); color: var(--blue); border-color: var(--blue); transform: translateY(-2px); }
+  .tab-btn.active { background: var(--blue); color: white; border-color: var(--blue); box-shadow: 0 3px 10px rgba(26,115,232,0.3); }
+
+  /* MAIN */
+  #main { max-width: 900px; margin: 0 auto; padding: 24px 16px 100px; }
+  .page { display: none; animation: fadeIn 0.35s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 24px;
+    margin-bottom: 20px; box-shadow: var(--shadow); border: 2px solid transparent;
+    transition: box-shadow 0.2s;
+  }
+  .card.blue { border-color: var(--blue-light); }
+  .card.yellow { border-color: #ffe082; background: #fffde7; }
+  .card.green { border-color: #a5d6a7; background: #f1f8e9; }
+  .card.orange { border-color: #ffcc80; background: #fff3e0; }
+  .card.purple { border-color: #ce93d8; background: #f3e5f5; }
+
+  /* PAGE HEADERS */
+  .page-header {
+    text-align: center; margin-bottom: 28px; padding: 30px 20px;
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    border-radius: var(--radius); color: white; position: relative; overflow: hidden;
+  }
+  .page-header::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 150px; height: 150px; background: rgba(255,255,255,0.08); border-radius: 50%;
+  }
+  .page-header .emoji { font-size: 3rem; display: block; margin-bottom: 8px; }
+  .page-header h2 { font-family: 'Fredoka One', cursive; font-size: 2rem; margin-bottom: 6px; }
+  .page-header .subtitle { font-size: 1rem; opacity: 0.9; font-weight: 600; }
+  .phase-badge {
+    display: inline-block; background: rgba(255,255,255,0.2); border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: 20px; padding: 4px 14px; font-size: 0.8rem; font-weight: 700; margin-top: 8px;
+  }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-family: 'Fredoka One', cursive; font-size: 1.3rem;
+    color: var(--blue); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+
+  /* FORM ELEMENTS */
+  label { font-weight: 700; font-size: 0.95rem; color: var(--text); display: block; margin-bottom: 6px; margin-top: 14px; }
+  input[type="text"], textarea, select {
+    width: 100%; border: 2.5px solid #d0e8ff; border-radius: 12px; padding: 12px 14px;
+    font-family: 'Nunito', sans-serif; font-size: 1rem; color: var(--text);
+    background: #fafcff; transition: border-color 0.2s, box-shadow 0.2s; resize: vertical;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,115,232,0.12); background: white;
+  }
+  textarea { min-height: 90px; }
+
+  /* TABLES */
+  .styled-table {
+    width: 100%; border-collapse: collapse; border-radius: 14px;
+    overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); font-size: 0.95rem;
+  }
+  .styled-table thead tr { background: var(--blue); color: white; }
+  .styled-table th, .styled-table td { padding: 12px 14px; text-align: left; }
+  .styled-table tbody tr:nth-child(even) { background: #f0f6ff; }
+  .styled-table tbody tr:nth-child(odd) { background: white; }
+  .styled-table tbody tr:hover { background: #dceeff; }
+  .styled-table td input[type="text"] { border: 1.5px solid #c5d9f5; padding: 8px 10px; font-size: 0.9rem; }
+  .styled-table td textarea { border: 1.5px solid #c5d9f5; padding: 8px 10px; font-size: 0.9rem; min-height: 60px; }
+  .styled-table td select { border: 1.5px solid #c5d9f5; padding: 8px 10px; font-size: 0.9rem; }
+
+  /* CHECKBOXES */
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px;
+    border-radius: 12px; margin-bottom: 8px; background: #f8fbff;
+    border: 2px solid #e0edff; cursor: pointer; transition: all 0.2s;
+  }
+  .check-item:hover { background: var(--blue-light); border-color: var(--blue); transform: translateX(4px); }
+  .check-item.checked { background: var(--green-light); border-color: var(--green); }
+  .check-item.checked .check-label { color: var(--green); }
+  .check-item input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; accent-color: var(--green); flex-shrink: 0; margin-top: 2px; }
+  .check-label { font-weight: 600; font-size: 0.95rem; }
+
+  /* DRAW AREA */
+  .draw-area {
+    width: 100%; border-radius: 14px; border: 2.5px dashed #90c2f5;
+    background: #fafcff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 220px;
+    overflow: hidden; position: relative; cursor: crosshair; transition: border-color 0.2s;
+  }
+  .draw-area:hover { border-color: var(--blue); }
+  canvas.drawing-canvas { width: 100%; height: 220px; display: block; border-radius: 12px; touch-action: none; background: white; }
+  .draw-controls {
+    display: flex; gap: 8px; flex-wrap: wrap; padding: 10px;
+    background: #f0f6ff; border-top: 1.5px solid #d0e4ff; width: 100%;
+    border-radius: 0 0 12px 12px; align-items: center;
+  }
+  .draw-controls button {
+    border: none; border-radius: 8px; padding: 6px 12px;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .draw-controls button:hover { transform: scale(1.07); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid white; box-shadow: 0 0 0 2px #ccc; cursor: pointer; flex-shrink: 0; transition: transform 0.15s; }
+  .color-dot:hover, .color-dot.selected { transform: scale(1.25); box-shadow: 0 0 0 2px var(--blue); }
+  .draw-img-preview { width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; display: none; }
+  .upload-img-btn {
+    background: #fff; color: var(--blue); border: 2px solid var(--blue) !important;
+    border-radius: 8px; padding: 6px 12px; font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+  }
+  .upload-img-btn:hover { background: var(--blue) !important; color: white !important; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; border: none;
+    border-radius: 30px; padding: 12px 28px; font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: 1rem; cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); text-decoration: none;
+  }
+  .btn:active { transform: scale(0.94) !important; }
+  .btn-primary { background: var(--blue); color: white; box-shadow: 0 4px 15px rgba(26,115,232,0.3); }
+  .btn-primary:hover { background: #1557b0; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(26,115,232,0.4); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #2d8f46; transform: translateY(-2px); }
+  .btn-warning { background: var(--yellow); color: #333; }
+  .btn-warning:hover { background: #f0a500; transform: translateY(-2px); }
+  .btn-ghost { background: white; color: var(--blue); border: 2.5px solid var(--blue); }
+  .btn-ghost:hover { background: var(--blue-light); }
+
+  /* BOTTOM NAV */
+  #nav-footer {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white; border-top: 2px solid #d0e4ff;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); z-index: 99;
+  }
+  .progress-bar-wrap { flex: 1; margin: 0 16px; background: #e0edff; border-radius: 20px; height: 10px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); border-radius: 20px; transition: width 0.4s ease; }
+  .progress-label { font-weight: 700; font-size: 0.8rem; color: var(--text-light); text-align: center; min-width: 60px; }
+
+  /* HOME */
+  .home-hero {
+    background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 60%, #311b92 100%);
+    border-radius: 24px; padding: 48px 32px; text-align: center; color: white;
+    margin-bottom: 24px; position: relative; overflow: hidden;
+  }
+  .home-hero::before { content: ''; position: absolute; top: -50px; left: -50px; width: 200px; height: 200px; background: rgba(255,255,255,0.06); border-radius: 50%; }
+  .robot-svg-hero { width: 120px; height: 120px; margin: 0 auto 16px; display: block; animation: bounce 2.5s ease-in-out infinite; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.25)); }
+  .robot-svg-sm { width: 32px; height: 32px; display: inline-block; vertical-align: middle; margin-right: 6px; animation: wiggle 3s ease-in-out infinite; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+  @keyframes wiggle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  .home-hero h2 { font-family: 'Fredoka One', cursive; font-size: 2.2rem; margin: 0 0 8px; line-height: 1.2; }
+  .home-hero p { font-size: 1.1rem; opacity: 0.9; margin-bottom: 24px; font-weight: 600; }
+  .phase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .phase-card {
+    background: white; border-radius: 18px; padding: 20px 16px; text-align: center;
+    box-shadow: var(--shadow); border: 2.5px solid transparent;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer;
+  }
+  .phase-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); border-color: var(--blue); }
+  .phase-card .icon { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+  .phase-card h3 { font-family: 'Fredoka One', cursive; font-size: 1.1rem; color: var(--blue); margin-bottom: 4px; }
+  .phase-card p { font-size: 0.82rem; color: var(--text-light); font-weight: 600; }
+  .phase-card.p1 { border-top: 4px solid var(--blue); }
+  .phase-card.p2 { border-top: 4px solid var(--green); }
+  .phase-card.p3 { border-top: 4px solid var(--orange); }
+  .phase-card.p4 { border-top: 4px solid var(--purple); }
+
+  /* IDEA BOXES */
+  .idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-top: 10px; }
+  .idea-box { background: white; border: 2.5px dashed #90c2f5; border-radius: 16px; padding: 14px; min-height: 100px; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s, transform 0.2s; }
+  .idea-box:hover { border-color: var(--blue); transform: scale(1.02); }
+  .idea-box .idea-num { font-family: 'Fredoka One', cursive; color: var(--blue); font-size: 1.5rem; }
+  .idea-box input { border: 1.5px solid #d0e4ff; border-radius: 8px; padding: 8px; font-size: 0.9rem; }
+
+  /* INTERACTIVE MINDMAP */
+  .interactive-mindmap-wrap {
+    background: linear-gradient(135deg, #e8f4fd 0%, #fff9db 50%, #f0fff0 100%);
+    border: 3px solid #b3d4f5; border-radius: 24px; padding: 28px 20px 32px; position: relative;
+  }
+  .imm-title { text-align: center; font-family: 'Fredoka One', cursive; font-size: 1.1rem; color: var(--blue); margin-bottom: 18px; }
+
+  /* SVG Mindmap */
+  .mindmap-svg-container {
+    position: relative; width: 100%; min-height: 420px;
+  }
+  .mindmap-svg-container svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+  .imm-grid {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    gap: 0; align-items: center; justify-items: center; position: relative;
+  }
+  .imm-center-cell { grid-column: 2; grid-row: 2; z-index: 3; }
+  .imm-center-blob {
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    color: white; border-radius: 50px; padding: 18px 24px; text-align: center;
+    font-family: 'Fredoka One', cursive; font-size: 1rem;
+    box-shadow: 0 6px 20px rgba(26,115,232,0.4); white-space: nowrap; min-width: 160px;
+    animation: pulseBlob 3s ease-in-out infinite;
+  }
+  @keyframes pulseBlob { 0%, 100% { box-shadow: 0 6px 20px rgba(26,115,232,0.4); transform: scale(1); } 50% { box-shadow: 0 8px 28px rgba(26,115,232,0.6); transform: scale(1.03); } }
+  .imm-side-col { display: flex; flex-direction: column; gap: 12px; align-items: flex-end; padding: 8px 0; }
+  .imm-side-col.right { align-items: flex-start; }
+  .imm-branch-group { display: flex; flex-direction: column; gap: 8px; align-items: inherit; }
+  .imm-branch-label {
+    border-radius: 20px; padding: 10px 16px; font-family: 'Fredoka One', cursive; font-size: 0.88rem;
+    color: white; display: flex; align-items: center; gap: 6px; box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    white-space: nowrap; min-width: 130px; justify-content: center; transition: transform 0.2s;
+  }
+  .imm-branch-label:hover { transform: scale(1.05); }
+  .imm-input-box {
+    background: white; border: 2.5px dashed #90c2f5; border-radius: 12px; padding: 6px 10px;
+    min-width: 150px; max-width: 190px; display: flex; align-items: center; gap: 5px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .imm-input-box:hover { border-color: var(--blue); transform: scale(1.02); }
+  .imm-input-box:focus-within { border-color: var(--blue); border-style: solid; background: #f0f8ff; }
+  .imm-input-box .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .imm-input-box input { border: none; background: transparent; padding: 4px 6px; font-size: 0.82rem; font-family: 'Nunito', sans-serif; font-weight: 600; color: var(--text); flex: 1; min-width: 0; }
+  .imm-input-box input:focus { outline: none; }
+  .imm-bottom-section { margin-top: 24px; border-top: 2.5px dashed #b3d4f5; padding-top: 18px; }
+  .imm-bottom-title { text-align: center; font-family: 'Fredoka One', cursive; font-size: 0.9rem; color: var(--blue); margin-bottom: 12px; }
+  .imm-bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .imm-extra-box { background: white; border: 2.5px dashed #ce93d8; border-radius: 14px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s; }
+  .imm-extra-box:focus-within { border-color: #9c27b0; border-style: solid; background: #fdf5ff; }
+  .imm-extra-box .extra-label { font-family: 'Fredoka One', cursive; font-size: 0.82rem; color: #7b1fa2; }
+  .imm-extra-box input, .imm-extra-box textarea { border: 1.5px solid #e1bee7; border-radius: 8px; padding: 7px 10px; font-family: 'Nunito', sans-serif; font-size: 0.85rem; resize: none; min-height: 60px; }
+
+
+  /* IMPROVED DRAW CONTROLS V2 */
+  .draw-controls-v2 { flex-direction: column; gap: 8px; padding: 10px 12px; }
+  .dc-row1, .dc-row2 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .dc-tool-btn {
+    border: 2px solid #d0e4ff; background: white; border-radius: 10px;
+    padding: 6px 12px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.82rem;
+    cursor: pointer; transition: all 0.2s; color: var(--text);
+  }
+  .dc-tool-btn:hover, .dc-tool-btn.dc-active { background: var(--blue); color: white; border-color: var(--blue); }
+  .dc-size-btn {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #aaa;
+    background: white; cursor: pointer; font-weight: 800; font-size: 0.75rem; color: #555;
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+  }
+  .dc-size-btn.selected, .dc-size-btn:hover { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+  .dc-action-btn {
+    border: 2px solid #e0e0e0; background: white; border-radius: 10px;
+    padding: 5px 10px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; transition: all 0.2s; color: #555;
+  }
+  .dc-action-btn:hover { background: #f5f5f5; border-color: #999; }
+  .dc-template-btn {
+    border: 2px dashed #9c27b0; background: #f9f0ff; border-radius: 10px;
+    padding: 5px 12px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; color: #7b1fa2; transition: all 0.2s;
+  }
+  .dc-template-btn:hover { background: #9c27b0; color: white; }
+  /* POSTER BUILDER V2 TOOLBAR ROWS */
+  .pb-toolbar-row {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
+    padding: 10px 12px; background: #f3e5f5; border-radius: 12px; align-items: center;
+  }
+  .pb-row-label { font-weight: 800; font-size: 0.8rem; color: #7b1fa2; white-space: nowrap; margin-right: 2px; }
+  .poster-sticker-btn {
+    width: 38px; height: 38px; border: 2.5px solid #e1bee7; border-radius: 10px;
+    background: white; font-size: 1.3rem; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .poster-sticker-btn:hover { transform: scale(1.2); border-color: #9c27b0; background: #f9f0ff; box-shadow: 0 3px 10px rgba(156,39,176,0.2); }
+  @keyframes stickerPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25)} }
+
+  /* GENERATE BUTTON */
+  .generate-ideas-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(135deg, #7b1fa2, #9c27b0); color: white;
+    border: none; border-radius: 30px; padding: 14px 32px;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1rem;
+    cursor: pointer; margin: 20px auto 0; transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 4px 15px rgba(156,39,176,0.3);
+  }
+  .generate-ideas-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 8px 24px rgba(156,39,176,0.4); }
+  .generate-ideas-btn.loading { opacity: 0.7; cursor: not-allowed; transform: none !important; }
+
+  /* AI FLOW */
+  .ai-flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 20px 0; }
+  .flow-box { background: white; border: 3px solid var(--blue); border-radius: 16px; padding: 16px 20px; text-align: center; min-width: 120px; box-shadow: 0 4px 12px rgba(26,115,232,0.15); transition: transform 0.2s; }
+  .flow-box:hover { transform: translateY(-3px); }
+  .flow-box .flow-icon { font-size: 2rem; display: block; margin-bottom: 6px; }
+  .flow-box .flow-label { font-family: 'Fredoka One', cursive; font-size: 0.95rem; color: var(--blue); }
+  .flow-box.robot { border-color: var(--green); background: var(--green-light); }
+  .flow-box.robot .flow-label { color: var(--green); }
+  .flow-arrow { font-size: 1.8rem; color: var(--blue); font-weight: 900; }
+
+  /* DESIGN COMPARE */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .design-col { background: white; border-radius: 16px; padding: 18px; border: 3px solid #d0e4ff; box-shadow: var(--shadow); }
+  .design-col h3 { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: var(--blue); margin-bottom: 12px; text-align: center; }
+  .sketch-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+  .sketch-box { border: 2.5px dashed #90c2f5; border-radius: 16px; overflow: hidden; background: #fafcff; }
+  .sketch-label { font-family: 'Fredoka One', cursive; font-size: 1rem; color: var(--blue); padding: 10px 14px 6px; background: #f0f6ff; border-bottom: 1.5px solid #d0e4ff; }
+
+  /* EVAL ROWS */
+  .eval-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; margin-bottom: 8px; background: #f8fbff; border: 2px solid #e0edff; transition: background 0.2s; }
+  .eval-row:hover { background: #eef5ff; }
+  .eval-q { flex: 1; font-weight: 600; font-size: 0.9rem; }
+  .yn-group { display: flex; gap: 8px; }
+  .yn-btn { border: 2px solid #ccc; background: white; border-radius: 20px; padding: 5px 14px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+  .yn-btn:hover { transform: scale(1.05); }
+  .yn-btn.yes-btn { color: var(--green); }
+  .yn-btn.no-btn { color: var(--red); }
+  .yn-btn.yes-btn.selected { background: var(--green); color: white; border-color: var(--green); }
+  .yn-btn.no-btn.selected { background: var(--red); color: white; border-color: var(--red); }
+
+  /* PRESENT */
+  .present-question { background: linear-gradient(135deg, #e8f4fd, #fce4ec); border: 2.5px solid #b3d4f5; border-radius: 16px; padding: 18px; margin-bottom: 14px; transition: transform 0.2s; }
+  .present-question:hover { transform: translateX(4px); }
+  .present-question .q-label { font-family: 'Fredoka One', cursive; font-size: 1rem; color: var(--blue); margin-bottom: 8px; }
+
+  /* TEAM ACTIONS */
+  .team-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .action-btn { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 20px; padding: 8px 18px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.88rem; cursor: pointer; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .action-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .action-btn.add { background: var(--green); color: white; }
+  .action-btn.del { background: #ffebee; color: var(--red); border: 2px solid var(--red); }
+  .action-btn.del:hover { background: var(--red); color: white; }
+  .add-row-btn { background: var(--blue-light); color: var(--blue); border: 2px dashed var(--blue); border-radius: 10px; padding: 8px 16px; font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
+  .add-row-btn:hover { background: var(--blue); color: white; }
+  .del-row-btn { background: #ffebee; color: var(--red); border: none; border-radius: 8px; padding: 4px 10px; font-size: 1rem; cursor: pointer; transition: all 0.2s; font-weight: 700; }
+  .del-row-btn:hover { background: var(--red); color: white; transform: scale(1.1); }
+
+  /* HELPERS */
+  .mt-4 { margin-top: 16px; }
+  .flex-center { display: flex; justify-content: center; }
+  .tip-box { background: var(--yellow-light); border: 2px solid #ffe082; border-radius: 14px; padding: 14px 18px; font-size: 0.9rem; font-weight: 600; color: #7a5000; margin-bottom: 16px; }
+  .notes-area { background: #fffde7; border: 2.5px dashed #ffe082; border-radius: 14px; padding: 16px; margin-top: 14px; }
+  .notes-area textarea { background: transparent; border: 1.5px solid #ffe082; }
+  .pres-checklist .check-item { margin-bottom: 6px; }
+  .ai-generating-indicator { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--purple); font-size: 0.95rem; }
+  .spinner { width: 20px; height: 20px; border: 3px solid #e1bee7; border-top-color: var(--purple); border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* RIPPLE */
+  .btn-ripple { position: relative; overflow: hidden; }
+  .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.4); transform: scale(0); animation: ripple-anim 0.5s linear; pointer-events: none; }
+  @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+
+  /* ============================
+     POSTER BUILDER V3 — DRAG & DROP
+     ============================ */
+  .poster-builder-section {
+    background: white; border-radius: 18px; padding: 20px;
+    border: 2px solid #ce93d8; box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .poster-builder-title {
+    font-family: 'Fredoka One', cursive; font-size: 1.4rem;
+    color: #7b1fa2; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
+  }
+  .poster-builder-subtitle { font-size: 0.9rem; color: var(--text-light); font-weight: 600; margin-bottom: 16px; }
+
+  /* PARTS PANEL */
+  .parts-panel {
+    background: #fdf4ff; border: 2px solid #e1bee7; border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .parts-panel-title {
+    font-family: 'Fredoka One', cursive; font-size: 1rem; color: #7b1fa2;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .parts-category { margin-bottom: 10px; }
+  .parts-cat-label {
+    font-weight: 800; font-size: 0.75rem; color: #9c27b0; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 6px; display: block;
+  }
+  .parts-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .part-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: white; border: 2px solid #e1bee7; border-radius: 24px;
+    padding: 5px 12px; font-family: 'Nunito', sans-serif; font-weight: 700;
+    font-size: 0.82rem; cursor: grab; user-select: none;
+    transition: all 0.2s; color: var(--text); white-space: nowrap;
+  }
+  .part-chip:hover { border-color: #9c27b0; background: #f9e8ff; transform: scale(1.06); box-shadow: 0 3px 10px rgba(156,39,176,0.2); }
+  .part-chip:active { cursor: grabbing; transform: scale(0.96); }
+  .part-chip .chip-emoji { font-size: 1.1rem; }
+
+  .poster-toolbar {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px;
+    background: #f3e5f5; border-radius: 14px; align-items: center;
+  }
+  .poster-tool-btn {
+    border: 2px solid transparent; border-radius: 10px; padding: 7px 13px;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; transition: all 0.2s; background: white; color: var(--text); white-space: nowrap;
+  }
+  .poster-tool-btn:hover { background: #7b1fa2; color: white; border-color: #7b1fa2; transform: translateY(-1px); }
+  .poster-tool-btn.active-tool { background: #7b1fa2; color: white; border-color: #7b1fa2; }
+  .poster-tool-separator { width: 1px; background: #ce93d8; height: 28px; margin: 0 4px; }
+
+  #poster-canvas-wrap {
+    position: relative; width: 100%; height: 520px;
+    background: white; border: 2.5px solid #ce93d8; border-radius: 14px; overflow: hidden; cursor: crosshair;
+  }
+  #poster-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
+  #poster-bg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+  /* ELEMENT LAYER — draggable items */
+  #poster-element-layer {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 6; pointer-events: none;
+  }
+  .poster-element {
+    position: absolute; cursor: grab; user-select: none;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid transparent; border-radius: 10px;
+    transition: all 0.2s ease;
+    touch-action: none;
+  }
+  .poster-element:hover { 
+    border-color: rgba(156,39,176,0.4); 
+    transform: scale(1.02);
+  }
+  .poster-element.selected {
+    border-color: #9c27b0 !important; 
+    border-width: 3px;
+    box-shadow: 0 0 0 3px rgba(156,39,176,0.2), 0 4px 12px rgba(156,39,176,0.3);
+    animation: selectedPulse 2s ease-in-out infinite;
+  }
+  @keyframes selectedPulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(156,39,176,0.2), 0 4px 12px rgba(156,39,176,0.3); }
+    50% { box-shadow: 0 0 0 4px rgba(156,39,176,0.35), 0 6px 16px rgba(156,39,176,0.4); }
+  }
+  .poster-element .el-content { pointer-events: none; line-height: 1; text-align: center; }
+  /* Resize handle — bigger & more visible */
+  .resize-handle {
+    position: absolute; bottom: -9px; right: -9px;
+    width: 22px; height: 22px; background: linear-gradient(135deg, #9c27b0, #7b1fa2);
+    border-radius: 6px; cursor: se-resize; z-index: 2;
+    display: none; box-shadow: 0 3px 10px rgba(156,39,176,0.5);
+    border: 3px solid white;
+    transition: transform 0.15s;
+  }
+  .resize-handle:hover { transform: scale(1.25); }
+  .poster-element.selected .resize-handle { display: block; }
+  /* Element controls popup — simplified and compact */
+  .el-controls {
+    position: absolute; top: -42px; left: 50%; transform: translateX(-50%);
+    background: white; border: 2px solid #9c27b0; border-radius: 20px;
+    padding: 4px 6px; display: none; gap: 3px; z-index: 20;
+    box-shadow: 0 4px 16px rgba(156,39,176,0.25); white-space: nowrap;
+    align-items: center;
+  }
+  .poster-element.selected .el-controls { display: flex; }
+  .el-ctrl-btn {
+    background: #f3e5f5; border: 1.5px solid #ce93d8; border-radius: 10px;
+    padding: 5px 8px; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+    transition: all 0.15s; font-family: 'Nunito', sans-serif; color: #7b1fa2;
+    min-width: 32px; min-height: 32px; display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .el-ctrl-btn:hover { background: #9c27b0; color: white; border-color: #9c27b0; transform: scale(1.15); }
+  .el-ctrl-btn.del { color: #d32f2f; background: #ffebee; border-color: #ef9a9a; font-size: 1rem; }
+  .el-ctrl-btn.del:hover { background: #d32f2f; color: white; border-color: #d32f2f; }
+
+  /* Resize handle — bigger & more visible */
+
+  /* FEEDBACK TOAST */
+  #poster-toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: linear-gradient(135deg,#7b1fa2,#9c27b0); color: white;
+    border-radius: 30px; padding: 10px 24px; font-family: 'Fredoka One', cursive;
+    font-size: 1.05rem; letter-spacing: 0.5px; z-index: 800;
+    box-shadow: 0 4px 18px rgba(123,31,162,0.4); opacity: 0;
+    transition: opacity 0.3s, transform 0.3s; pointer-events: none;
+  }
+  #poster-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Locked element indicator */
+  .poster-element.locked { cursor: not-allowed !important; }
+  .poster-element.locked .el-content::after {
+    content: '🔒'; position: absolute; top: -6px; right: -6px; font-size: 0.7rem;
+  }
+
+  /* Nature background helper */
+  .bg-btn-active { box-shadow: 0 0 0 2.5px #9c27b0 inset !important; font-weight: 900 !important; }
+  #poster-canvas-wrap.drag-over { border-color: #9c27b0; box-shadow: 0 0 0 4px rgba(156,39,176,0.2); }
+
+  .poster-color-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .poster-size-row { display: flex; gap: 6px; align-items: center; }
+  .brush-size-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #aaa; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; color: #555; transition: all 0.2s; }
+  .brush-size-btn.selected { border-color: #7b1fa2; background: #f3e5f5; color: #7b1fa2; }
+  .brush-size-btn:hover { border-color: #7b1fa2; }
+
+  .poster-action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .poster-dl-btn {
+    background: linear-gradient(135deg, #7b1fa2, #9c27b0); color: white;
+    border: none; border-radius: 20px; padding: 10px 22px;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .poster-dl-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(123,31,162,0.35); }
+
+  /* IMPROVED SKETCH PANEL */
+  .sketch-panel-v2 {
+    background: white; border-radius: 18px; border: 2px solid #b3d4f5;
+    box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden;
+  }
+  .sketch-panel-header {
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    padding: 14px 20px; display: flex; align-items: center; gap: 10px;
+  }
+  .sketch-panel-header h3 { font-family: 'Fredoka One', cursive; color: white; font-size: 1.2rem; flex: 1; }
+  .sketch-body { padding: 16px; }
+
+  /* Sketch parts panel */
+  .sketch-parts-panel {
+    background: #f0f8ff; border: 2px dashed #90c2f5; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 12px;
+  }
+  .sketch-parts-title { font-family: 'Fredoka One', cursive; color: var(--blue); font-size: 0.95rem; margin-bottom: 8px; }
+  .sketch-part-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: white; border: 2px solid #d0e8ff; border-radius: 20px;
+    padding: 4px 10px; font-family: 'Nunito', sans-serif; font-weight: 700;
+    font-size: 0.8rem; cursor: grab; user-select: none; margin: 3px;
+    transition: all 0.2s; color: var(--text);
+  }
+  .sketch-part-chip:hover { border-color: var(--blue); background: #e8f4fd; transform: scale(1.05); }
+
+  /* Sketch canvas area */
+  .sketch-canvas-wrap {
+    position: relative; width: 100%; min-height: 280px;
+    border: 2.5px dashed #90c2f5; border-radius: 14px;
+    background: #fafcff; overflow: hidden;
+  }
+  #sketch-canvas { display: block; width: 100%; touch-action: none; background: white; }
+  #sketch-element-layer {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 4; pointer-events: none;
+  }
+
+  /* Sketch toolbar */
+  .sketch-toolbar {
+    background: #f0f6ff; border-top: 1.5px solid #d0e4ff;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .sketch-tool-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .sk-tool-btn {
+    border: 2px solid #d0e4ff; background: white; border-radius: 10px;
+    padding: 6px 12px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; transition: all 0.2s; color: var(--text);
+  }
+  .sk-tool-btn:hover, .sk-tool-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+  .sk-template-btn {
+    border: 2px dashed #9c27b0; background: #f9f0ff; border-radius: 10px;
+    padding: 5px 12px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; color: #7b1fa2; transition: all 0.2s;
+  }
+  .sk-template-btn:hover { background: #9c27b0; color: white; }
+  .sk-action-btn {
+    border: 2px solid #e0e0e0; background: white; border-radius: 10px;
+    padding: 5px 10px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; transition: all 0.2s; color: #555;
+  }
+  .sk-action-btn:hover { background: #f5f5f5; border-color: #999; }
+  .use-in-poster-btn {
+    background: linear-gradient(135deg, #34a853, #1b5e20); color: white;
+    border: none; border-radius: 20px; padding: 8px 18px;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+  .use-in-poster-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(52,168,83,0.4); }
+
+  /* Sketch element controls (Plan tab dropped parts) */
+  .sketch-element:hover { border-color: rgba(26,115,232,0.5) !important; }
+  .sk-el-btn {
+    background: #e8f4fd; border: 1.5px solid #90c2f5; border-radius: 10px;
+    padding: 5px 8px; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+    color: #1a73e8; transition: all 0.15s; min-width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito', sans-serif; line-height: 1;
+  }
+  .sk-el-btn:hover { background: #1a73e8; color: white; border-color: #1a73e8; transform: scale(1.15); }
+  .sk-el-btn.del { background: #ffebee; color: #d32f2f; border-color: #ef9a9a; font-size: 1rem; }
+  .sk-el-btn.del:hover { background: #d32f2f; color: white; border-color: #d32f2f; }
+
+  /* TEXT TOOL POPUP */
+  #text-input-overlay {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    background: white; border-radius: 20px; padding: 24px; z-index: 500;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: none; min-width: 300px;
+  }
+  #text-input-overlay h3 { font-family: 'Fredoka One', cursive; color: var(--blue); margin-bottom: 14px; }
+  #text-input-overlay input { margin-bottom: 10px; }
+  #text-overlay-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.3); z-index: 499; display: none; }
+
+  /* TEACHER EMAIL MODAL */
+  #teacher-modal {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    background: white; border-radius: 24px; padding: 30px; z-index: 600;
+    box-shadow: 0 10px 50px rgba(0,0,0,0.25); display: none; min-width: 340px; max-width: 94vw;
+  }
+  #teacher-modal h3 { font-family: 'Fredoka One', cursive; color: var(--blue); font-size: 1.5rem; margin-bottom: 6px; }
+  #teacher-modal p { font-size: 0.9rem; color: var(--text-light); font-weight: 600; margin-bottom: 16px; }
+  #teacher-modal label { font-size: 0.9rem; }
+  #teacher-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.3); z-index: 599; display: none; }
+  .modal-btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .modal-send-btn { background: var(--blue); color: white; border: none; border-radius: 20px; padding: 10px 24px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; }
+  .modal-send-btn:hover { background: #1557b0; transform: translateY(-2px); }
+  .modal-cancel-btn { background: #f5f5f5; color: #555; border: none; border-radius: 20px; padding: 10px 24px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+
+  /* PDF LOADING OVERLAY */
+  #pdf-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(26,115,232,0.92); z-index: 700;
+    display: none; flex-direction: column; align-items: center; justify-content: center; color: white;
+  }
+  #pdf-overlay .pdf-spinner { width: 60px; height: 60px; border: 6px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+  #pdf-overlay h2 { font-family: 'Fredoka One', cursive; font-size: 1.8rem; margin-bottom: 8px; }
+  #pdf-overlay p { font-size: 1rem; opacity: 0.9; font-weight: 600; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .compare-grid { grid-template-columns: 1fr; }
+    .sketch-pair { grid-template-columns: 1fr; }
+    .home-hero h2 { font-size: 1.6rem; }
+    .imm-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .imm-center-cell { grid-column: 1; grid-row: 2; }
+    .imm-side-col { align-items: center; }
+    .imm-side-col.right { align-items: center; }
+    .imm-bottom-row { grid-template-columns: 1fr; }
+    .ai-flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+
+  /* MINDMAP SVG LINES */
+  .mm-svg-line { stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <svg class="robot-svg-sm" viewBox="0 0 60 60" fill="none">
+    <rect x="15" y="20" width="30" height="24" rx="6" fill="#fff" opacity="0.9"/>
+    <rect x="19" y="25" width="8" height="6" rx="2" fill="#1a73e8"/>
+    <rect x="33" y="25" width="8" height="6" rx="2" fill="#1a73e8"/>
+    <rect x="23" y="35" width="14" height="4" rx="2" fill="#34a853"/>
+    <rect x="27" y="10" width="6" height="10" rx="3" fill="#fff" opacity="0.9"/>
+    <circle cx="30" cy="8" r="4" fill="#fbbc04"/>
+    <rect x="8" y="26" width="7" height="12" rx="3" fill="#fff" opacity="0.8"/>
+    <rect x="45" y="26" width="7" height="12" rx="3" fill="#fff" opacity="0.8"/>
+    <rect x="20" y="44" width="8" height="10" rx="3" fill="#fff" opacity="0.8"/>
+    <rect x="32" y="44" width="8" height="10" rx="3" fill="#fff" opacity="0.8"/>
+  </svg>
+  <h1>AI Robot Helper Project</h1>
+  <div class="topbar-btns">
+    <button id="clear-btn" class="btn-ripple" onclick="clearProject()" style="background:#ff5252;color:white;border:none;border-radius:30px;padding:8px 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.85rem;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;white-space:nowrap;">🗑️ Clear Project</button>
+    <button id="pdf-btn" class="btn-ripple" onclick="downloadPDF()">📥 Download Project (PDF)</button>
+    <button id="teacher-btn" onclick="openTeacherModal()">📧 Send to Teacher</button>
+  </div>
+</div>
+
+<!-- TAB NAV -->
+<nav id="tab-nav">
+  <button class="tab-btn active" onclick="showTab(0)">🏠 Home</button>
+  <button class="tab-btn" onclick="showTab(1)">👥 Team Roles</button>
+  <button class="tab-btn" onclick="showTab(2)">❓ Ask</button>
+  <button class="tab-btn" onclick="showTab(3)">💡 Imagine</button>
+  <button class="tab-btn" onclick="showTab(4)">✏️ Plan</button>
+  <button class="tab-btn" onclick="showTab(5)">🔧 Create</button>
+  <button class="tab-btn" onclick="showTab(6)">✅ Test</button>
+  <button class="tab-btn" onclick="showTab(7)">⬆️ Improve</button>
+  <button class="tab-btn" onclick="showTab(8)">🌟 Present</button>
+</nav>
+
+<div id="main">
+
+  <!-- HOME -->
+  <div class="page active" id="page-0">
+    <div class="home-hero">
+      <svg class="robot-svg-hero" viewBox="0 0 120 130" fill="none">
+        <line x1="60" y1="18" x2="60" y2="5" stroke="#fbbc04" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="60" cy="4" r="5" fill="#fbbc04"/>
+        <rect x="28" y="18" width="64" height="46" rx="14" fill="white" opacity="0.95"/>
+        <rect x="38" y="30" width="16" height="12" rx="4" fill="#1a73e8"/>
+        <circle cx="46" cy="36" r="4" fill="white"/>
+        <circle cx="47" cy="35" r="2" fill="#0d47a1"/>
+        <rect x="66" y="30" width="16" height="12" rx="4" fill="#1a73e8"/>
+        <circle cx="74" cy="36" r="4" fill="white"/>
+        <circle cx="75" cy="35" r="2" fill="#0d47a1"/>
+        <path d="M44 52 Q60 62 76 52" stroke="#34a853" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <circle cx="36" cy="48" r="6" fill="#ff6d00" opacity="0.4"/>
+        <circle cx="84" cy="48" r="6" fill="#ff6d00" opacity="0.4"/>
+        <rect x="52" y="64" width="16" height="10" rx="4" fill="white" opacity="0.85"/>
+        <rect x="22" y="74" width="76" height="46" rx="14" fill="white" opacity="0.9"/>
+        <rect x="35" y="82" width="50" height="30" rx="8" fill="#e8f4fd"/>
+        <circle cx="48" cy="92" r="5" fill="#1a73e8"/>
+        <circle cx="60" cy="92" r="5" fill="#fbbc04"/>
+        <circle cx="72" cy="92" r="5" fill="#34a853"/>
+        <rect x="42" y="102" width="36" height="5" rx="2.5" fill="#9c27b0"/>
+        <rect x="4" y="78" width="18" height="36" rx="8" fill="white" opacity="0.85"/>
+        <circle cx="13" cy="118" r="7" fill="#1a73e8" opacity="0.9"/>
+        <rect x="98" y="78" width="18" height="36" rx="8" fill="white" opacity="0.85"/>
+        <circle cx="107" cy="118" r="7" fill="#1a73e8" opacity="0.9"/>
+        <rect x="36" y="120" width="18" height="10" rx="5" fill="white" opacity="0.85"/>
+        <rect x="66" y="120" width="18" height="10" rx="5" fill="white" opacity="0.85"/>
+      </svg>
+      <h2>Designing an AI Robot Helper!</h2>
+      <p>You will design an AI Robot Helper to help people and the environment 🌍</p>
+      <button class="btn btn-warning btn-ripple" onclick="showTab(1)">🚀 Start Project!</button>
+    </div>
+    <div class="card blue">
+      <div class="section-title">📖 What is this project about?</div>
+      <p style="font-size:1rem;line-height:1.7;color:var(--text-light);font-weight:600;">
+        In this project, you will work as a team to design your very own <strong>AI Robot Helper</strong>!
+        Your robot will help people in everyday life — like learning, traveling, or reading — OR help the environment by keeping it clean and safe.
+        You will <strong>ask questions</strong>, <strong>imagine ideas</strong>, <strong>plan</strong>, <strong>create</strong>, <strong>test</strong>, and <strong>improve</strong> your design. Finally, you will <strong>present</strong> it to the class! 🎉
+      </p>
+    </div>
+    <div class="phase-grid">
+      <div class="phase-card p1" onclick="showTab(1)"><span class="icon">🗺️</span><h3>Phase 1</h3><p>Project Planning<br>Ask · Imagine · Plan</p></div>
+      <div class="phase-card p2" onclick="showTab(5)"><span class="icon">🔨</span><h3>Phase 2</h3><p>Prototyping &amp; Development</p></div>
+      <div class="phase-card p3" onclick="showTab(6)"><span class="icon">🔍</span><h3>Phase 3</h3><p>Evaluation &amp; Refinement</p></div>
+      <div class="phase-card p4" onclick="showTab(8)"><span class="icon">🎤</span><h3>Phase 4</h3><p>Project Presentation</p></div>
+    </div>
+    <div class="card yellow">
+      <div class="section-title">⭐ My Focus</div>
+      <p style="font-weight:600;margin-bottom:10px;">My AI Robot Helper will help with:</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;"><input type="radio" name="focus" value="people" style="accent-color:var(--blue);width:18px;height:18px;"> 👤 People in everyday life</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;"><input type="radio" name="focus" value="environment" style="accent-color:var(--green);width:18px;height:18px;"> 🌿 The environment</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;"><input type="radio" name="focus" value="both" style="accent-color:var(--orange);width:18px;height:18px;"> 🌍 Both</label>
+      </div>
+      <label style="margin-top:14px;">My chosen focus is:</label>
+      <input type="text" id="chosen-focus" placeholder="Write your focus here...">
+    </div>
+  </div>
+
+  <!-- TEAM ROLES -->
+  <div class="page" id="page-1">
+    <div class="page-header">
+      <span class="emoji">👥</span>
+      <h2>Team Roles</h2>
+      <div class="subtitle">Activity 1.0 — Who is on your team?</div>
+      <div class="phase-badge">📋 Phase 1 – Project Planning</div>
+    </div>
+    <div class="tip-box">💡 <strong>Goal:</strong> Work well as a team! Every person has a special job. Fill in the table below.</div>
+    <div class="card blue">
+      <div class="section-title">📋 Team Roles Table</div>
+      <table class="styled-table" id="roles-table">
+        <thead><tr><th>👤 Name</th><th>🎯 Role</th><th>📝 Responsibilities</th><th>🗑️</th></tr></thead>
+        <tbody id="roles-body">
+          <tr>
+            <td><input type="text" placeholder="Name..." id="r1-name"></td>
+            <td><select id="r1-role"><option value="">Select role...</option><option>👑 Leader</option><option>🎨 Designer</option><option>🔬 Researcher</option><option>🎤 Presenter</option></select></td>
+            <td><textarea placeholder="What will this person do?" id="r1-resp"></textarea></td>
+            <td><button class="del-row-btn" onclick="deleteRow(this)">✕</button></td>
+          </tr>
+          <tr>
+            <td><input type="text" placeholder="Name..." id="r2-name"></td>
+            <td><select id="r2-role"><option value="">Select role...</option><option>👑 Leader</option><option>🎨 Designer</option><option>🔬 Researcher</option><option>🎤 Presenter</option></select></td>
+            <td><textarea placeholder="What will this person do?" id="r2-resp"></textarea></td>
+            <td><button class="del-row-btn" onclick="deleteRow(this)">✕</button></td>
+          </tr>
+          <tr>
+            <td><input type="text" placeholder="Name..." id="r3-name"></td>
+            <td><select id="r3-role"><option value="">Select role...</option><option>👑 Leader</option><option>🎨 Designer</option><option>🔬 Researcher</option><option>🎤 Presenter</option></select></td>
+            <td><textarea placeholder="What will this person do?" id="r3-resp"></textarea></td>
+            <td><button class="del-row-btn" onclick="deleteRow(this)">✕</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="team-actions">
+        <button class="action-btn add" onclick="addMember()">➕ Add Member</button>
+        <button class="action-btn del" onclick="deleteLastRow()">❌ Remove Last</button>
+      </div>
+    </div>
+    <div class="card yellow">
+      <div class="section-title">🎨 Team Info</div>
+      <label>Our team name:</label>
+      <input type="text" id="team-name" placeholder="Our team name is...">
+      <label>Draw or upload your team logo:</label>
+      <div class="draw-area" id="logo-draw" style="margin-top:8px;">
+        <img class="draw-img-preview" id="preview-logo" alt="Uploaded logo">
+        <canvas class="drawing-canvas" id="canvas-logo"></canvas>
+        <div class="draw-controls draw-controls-v2">
+          <div class="dc-row1">
+            <button class="dc-tool-btn dc-active" id="dc-pen-logo" onclick="setDrawTool('logo','brush',this)" title="Brush">🖌️ Brush</button>
+            <button class="dc-tool-btn" id="dc-fill-logo" onclick="setDrawTool('logo','fill',this)" title="Fill Color">🪣 Fill</button>
+            <button class="dc-tool-btn" id="dc-erase-logo" onclick="setDrawTool('logo','erase',this)" title="Erase">🧹 Erase</button>
+            <button class="dc-size-btn selected" onclick="setDrawSize('logo',3,this)" title="Small">S</button>
+            <button class="dc-size-btn" onclick="setDrawSize('logo',7,this)" title="Medium">M</button>
+            <button class="dc-size-btn" onclick="setDrawSize('logo',14,this)" title="Large">L</button>
+            <button class="dc-size-btn" onclick="setDrawSize('logo',22,this)" title="Extra Large">XL</button>
+          </div>
+          <div class="dc-row2">
+            <div class="color-dot selected" style="background:#1a73e8;" onclick="setColor('#1a73e8','logo',this)"></div>
+            <div class="color-dot" style="background:#34a853;" onclick="setColor('#34a853','logo',this)"></div>
+            <div class="color-dot" style="background:#fbbc04;" onclick="setColor('#fbbc04','logo',this)"></div>
+            <div class="color-dot" style="background:#ea4335;" onclick="setColor('#ea4335','logo',this)"></div>
+            <div class="color-dot" style="background:#9c27b0;" onclick="setColor('#9c27b0','logo',this)"></div>
+            <div class="color-dot" style="background:#000;" onclick="setColor('#000','logo',this)"></div>
+            <button class="dc-action-btn" onclick="undoCanvas('logo')">↩️ Undo</button>
+            <button class="dc-action-btn" onclick="clearCanvasConfirm('canvas-logo')">🗑️ Clear</button>
+            <label class="upload-img-btn" style="cursor:pointer;">📷 Upload<input type="file" accept="image/*" style="display:none" onchange="uploadImage(this,'logo','canvas-logo')"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASK -->
+  <div class="page" id="page-2">
+    <div class="page-header" style="background:linear-gradient(135deg,#ea4335,#c62828);">
+      <span class="emoji">❓</span>
+      <h2>Ask</h2>
+      <div class="subtitle">Activity 1.3 — What problem are we solving?</div>
+      <div class="phase-badge">📋 Phase 1 – Project Planning</div>
+    </div>
+    <div class="tip-box">🔍 <strong>Goal:</strong> Good designers always ASK questions first! Think about the problem your AI Robot Helper will solve.</div>
+    <div class="card blue">
+      <div class="section-title">❓ Question 1</div>
+      <label>🌍 What problem do people have in everyday life or in the environment that your AI Robot Helper can solve?</label>
+      <textarea id="ask-problem" placeholder="Write the problem here... What makes life hard for people? What happens to the environment?"></textarea>
+    </div>
+    <div class="card" style="border-color:#ffd0d0;background:#fff5f5;">
+      <div class="section-title" style="color:#c62828;">❓ Question 2</div>
+      <label>🤝 Why do people need help? Who needs it most?</label>
+      <textarea id="ask-why" placeholder="Think about who needs help and why... e.g. Elderly people, students, animals..."></textarea>
+    </div>
+    <div class="card green">
+      <div class="section-title">🖼️ Draw or Upload — The Problem</div>
+      <p style="font-weight:600;margin-bottom:10px;">Draw the problem you want to solve OR upload a photo! 🖍️</p>
+      <div class="draw-area">
+        <img class="draw-img-preview" id="preview-ask" alt="Uploaded">
+        <canvas class="drawing-canvas" id="canvas-ask"></canvas>
+        <div class="draw-controls draw-controls-v2">
+          <div class="dc-row1">
+            <button class="dc-tool-btn dc-active" id="dc-pen-ask" onclick="setDrawTool('ask','brush',this)" title="Brush">🖌️ Brush</button>
+            <button class="dc-tool-btn" id="dc-fill-ask" onclick="setDrawTool('ask','fill',this)" title="Fill Color">🪣 Fill</button>
+            <button class="dc-tool-btn" id="dc-erase-ask" onclick="setDrawTool('ask','erase',this)" title="Erase">🧹 Erase</button>
+            <button class="dc-size-btn selected" onclick="setDrawSize('ask',3,this)" title="Small">S</button>
+            <button class="dc-size-btn" onclick="setDrawSize('ask',7,this)" title="Medium">M</button>
+            <button class="dc-size-btn" onclick="setDrawSize('ask',14,this)" title="Large">L</button>
+            <button class="dc-size-btn" onclick="setDrawSize('ask',22,this)" title="Extra Large">XL</button>
+            <button class="dc-template-btn" onclick="loadDrawTemplate('ask','scene')">🌍 Scene Template</button>
+          </div>
+          <div class="dc-row2">
+            <div class="color-dot selected" style="background:#1a73e8;" onclick="setColor('#1a73e8','ask',this)"></div>
+            <div class="color-dot" style="background:#34a853;" onclick="setColor('#34a853','ask',this)"></div>
+            <div class="color-dot" style="background:#fbbc04;" onclick="setColor('#fbbc04','ask',this)"></div>
+            <div class="color-dot" style="background:#ea4335;" onclick="setColor('#ea4335','ask',this)"></div>
+            <div class="color-dot" style="background:#9c27b0;" onclick="setColor('#9c27b0','ask',this)"></div>
+            <div class="color-dot" style="background:#000;" onclick="setColor('#000','ask',this)"></div>
+            <button class="dc-action-btn" onclick="undoCanvas('ask')">↩️ Undo</button>
+            <button class="dc-action-btn" onclick="clearCanvasConfirm('canvas-ask')">🗑️ Clear</button>
+            <label class="upload-img-btn" style="cursor:pointer;">📷 Upload<input type="file" accept="image/*" style="display:none" onchange="uploadImage(this,'ask','canvas-ask')"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes-area">
+      <div class="section-title" style="color:#7a5000;">📓 Extra Notes</div>
+      <textarea id="ask-notes" placeholder="Add any extra ideas or things you learned here..."></textarea>
+    </div>
+  </div>
+
+  <!-- IMAGINE -->
+  <div class="page" id="page-3">
+    <div class="page-header" style="background:linear-gradient(135deg,#fbbc04,#f57f17);color:#333;">
+      <span class="emoji">💡</span>
+      <h2 style="color:#333;">Imagine</h2>
+      <div class="subtitle" style="color:#555;">Activities 1.1, 1.2 &amp; 1.4 — Dream up your AI Robot!</div>
+      <div class="phase-badge" style="background:rgba(0,0,0,0.1);border-color:rgba(0,0,0,0.2);color:#333;">📋 Phase 1 – Project Planning</div>
+    </div>
+    <div class="tip-box">💭 <strong>Goal:</strong> Let your imagination run wild! Think of all the amazing things your AI Robot Helper could do.</div>
+
+    <div class="card blue">
+      <div class="section-title">🤖 4 Ways an AI Robot Helper Can Help (Activity 1.1)</div>
+      <div class="idea-grid">
+        <div class="idea-box"><span class="idea-num">1️⃣</span><input type="text" id="idea1" placeholder="How can it help?"><input type="text" id="idea1-detail" placeholder="More details..."></div>
+        <div class="idea-box"><span class="idea-num">2️⃣</span><input type="text" id="idea2" placeholder="How can it help?"><input type="text" id="idea2-detail" placeholder="More details..."></div>
+        <div class="idea-box"><span class="idea-num">3️⃣</span><input type="text" id="idea3" placeholder="How can it help?"><input type="text" id="idea3-detail" placeholder="More details..."></div>
+        <div class="idea-box"><span class="idea-num">4️⃣</span><input type="text" id="idea4" placeholder="How can it help?"><input type="text" id="idea4-detail" placeholder="More details..."></div>
+      </div>
+    </div>
+
+    <div class="card yellow">
+      <div class="section-title">🏫 Real-Life Examples (Activity 1.2)</div>
+      <p style="font-weight:600;margin-bottom:12px;">Where can your AI Robot Helper be used?</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <span style="background:#e3f2fd;border-radius:20px;padding:6px 14px;font-weight:700;font-size:0.85rem;">🏫 School</span>
+        <span style="background:#e8f5e9;border-radius:20px;padding:6px 14px;font-weight:700;font-size:0.85rem;">🚌 Bus</span>
+        <span style="background:#fff3e0;border-radius:20px;padding:6px 14px;font-weight:700;font-size:0.85rem;">✈️ Airport</span>
+        <span style="background:#f3e5f5;border-radius:20px;padding:6px 14px;font-weight:700;font-size:0.85rem;">📚 Library</span>
+        <span style="background:#fce4ec;border-radius:20px;padding:6px 14px;font-weight:700;font-size:0.85rem;">🌳 Park</span>
+      </div>
+      <label>📍 Example 1 — Where:</label>
+      <input type="text" id="example1-place" placeholder="e.g. At school...">
+      <label>How would it work there?</label>
+      <textarea id="example1-how" placeholder="Describe how it helps..."></textarea>
+      <label style="margin-top:16px;">📍 Example 2 — Where:</label>
+      <input type="text" id="example2-place" placeholder="e.g. On the bus...">
+      <label>How would it work there?</label>
+      <textarea id="example2-how" placeholder="Describe how it helps..."></textarea>
+    </div>
+
+    <!-- INTERACTIVE MINDMAP -->
+    <div class="card" style="border-color:#ce93d8;background:#f9f0ff;">
+      <div class="section-title" style="color:#7b1fa2;">🗺️ Imagine Mindmap (Activity 1.4)</div>
+      <p style="font-weight:600;margin-bottom:14px;">Click on any box and type your own amazing ideas for each branch!</p>
+
+      <div class="interactive-mindmap-wrap">
+        <p class="imm-title">✨ Click on any box and type your ideas! ✨</p>
+
+        <!-- SVG connection lines overlay -->
+        <div id="mm-svg-wrap" style="position:relative;">
+          <svg id="mm-svg" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;" viewBox="0 0 900 420" preserveAspectRatio="none">
+            <!-- Left branches to center: top, mid, bottom equally spaced -->
+            <path d="M 210 90 C 310 90 360 210 450 210" class="mm-svg-line" stroke="#1a73e8"/>
+            <path d="M 210 210 C 310 210 360 210 450 210" class="mm-svg-line" stroke="#34a853"/>
+            <path d="M 210 330 C 310 330 360 210 450 210" class="mm-svg-line" stroke="#9c27b0"/>
+            <!-- Right branches from center: top, mid, bottom equally spaced -->
+            <path d="M 450 210 C 540 210 590 90 690 90" class="mm-svg-line" stroke="#ff6d00"/>
+            <path d="M 450 210 C 540 210 590 210 690 210" class="mm-svg-line" stroke="#fbbc04"/>
+            <path d="M 450 210 C 540 210 590 330 690 330" class="mm-svg-line" stroke="#ea4335"/>
+          </svg>
+
+          <div class="imm-grid" style="position:relative;z-index:2;">
+            <div class="imm-side-col" style="grid-column:1;grid-row:1/4;padding-right:12px;">
+              <div class="imm-branch-group" style="align-items:flex-end;">
+                <div class="imm-branch-label" style="background:linear-gradient(135deg,#1a73e8,#0d47a1);">👤 Helps People</div>
+                <div class="imm-input-box"><span class="dot" style="background:#1a73e8;"></span><input type="text" id="mm-hp1" placeholder="e.g. Reads books aloud..."></div>
+                <div class="imm-input-box"><span class="dot" style="background:#1a73e8;"></span><input type="text" id="mm-hp2" placeholder="e.g. Helps elderly people..."></div>
+              </div>
+              <div class="imm-branch-group" style="align-items:flex-end;margin-top:16px;">
+                <div class="imm-branch-label" style="background:linear-gradient(135deg,#34a853,#1b5e20);">🌿 Protects Nature</div>
+                <div class="imm-input-box"><span class="dot" style="background:#34a853;"></span><input type="text" id="mm-pn1" placeholder="e.g. Picks up litter..."></div>
+                <div class="imm-input-box"><span class="dot" style="background:#34a853;"></span><input type="text" id="mm-pn2" placeholder="e.g. Plants trees..."></div>
+              </div>
+              <div class="imm-branch-group" style="align-items:flex-end;margin-top:16px;">
+                <div class="imm-branch-label" style="background:linear-gradient(135deg,#9c27b0,#4a148c);">🧠 Smart AI</div>
+                <div class="imm-input-box"><span class="dot" style="background:#9c27b0;"></span><input type="text" id="mm-sa1" placeholder="e.g. Learns from data..."></div>
+                <div class="imm-input-box"><span class="dot" style="background:#9c27b0;"></span><input type="text" id="mm-sa2" placeholder="e.g. Understands speech..."></div>
+              </div>
+            </div>
+            <div class="imm-center-cell">
+              <div class="imm-center-blob"><div style="font-size:1.6rem;margin-bottom:4px;">🤖</div>My AI Robot<br>Helper</div>
+            </div>
+            <div class="imm-side-col right" style="grid-column:3;grid-row:1/4;padding-left:12px;">
+              <div class="imm-branch-group" style="align-items:flex-start;">
+                <div class="imm-branch-label" style="background:linear-gradient(135deg,#ff6d00,#bf360c);">👌 Easy to Use</div>
+                <div class="imm-input-box"><span class="dot" style="background:#ff6d00;"></span><input type="text" id="mm-eu1" placeholder="e.g. Simple buttons..."></div>
+                <div class="imm-input-box"><span class="dot" style="background:#ff6d00;"></span><input type="text" id="mm-eu2" placeholder="e.g. Speaks clearly..."></div>
+              </div>
+              <div class="imm-branch-group" style="align-items:flex-start;margin-top:16px;">
+                <div class="imm-branch-label" style="background:linear-gradient(135deg,#fbbc04,#f57f17);color:#333;">📚 Learns Every Day</div>
+                <div class="imm-input-box"><span class="dot" style="background:#fbbc04;"></span><input type="text" id="mm-le1" placeholder="e.g. Studies new words..."></div>
+                <div class="imm-input-box"><span class="dot" style="background:#fbbc04;"></span><input type="text" id="mm-le2" placeholder="e.g. Gets smarter daily..."></div>
+              </div>
+              <div class="imm-branch-group" style="align-items:flex-start;margin-top:16px;">
+                <div class="imm-branch-label" style="background:linear-gradient(135deg,#ea4335,#b71c1c);">⚖️ Safe &amp; Fair</div>
+                <div class="imm-input-box"><span class="dot" style="background:#ea4335;"></span><input type="text" id="mm-sf1" placeholder="e.g. No harmful data..."></div>
+                <div class="imm-input-box"><span class="dot" style="background:#ea4335;"></span><input type="text" id="mm-sf2" placeholder="e.g. Works for everyone..."></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="imm-bottom-section">
+          <div class="imm-bottom-title">💡 My Own Extra Ideas!</div>
+          <div class="imm-bottom-row">
+            <div class="imm-extra-box">
+              <div class="extra-label">✨ Extra Idea 1</div>
+              <input type="text" id="mm-ex1-title" placeholder="Branch name (e.g. Super Power)...">
+              <textarea id="mm-ex1-detail" placeholder="Describe your extra idea here..."></textarea>
+            </div>
+            <div class="imm-extra-box">
+              <div class="extra-label">✨ Extra Idea 2</div>
+              <input type="text" id="mm-ex2-title" placeholder="Branch name (e.g. Future Plan)...">
+              <textarea id="mm-ex2-detail" placeholder="Describe your extra idea here..."></textarea>
+            </div>
+          </div>
+        </div>
+<span>Thinking of ideas for you...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="page" id="page-4">
+    <div class="page-header" style="background:linear-gradient(135deg,#ff6d00,#bf360c);">
+      <span class="emoji">✏️</span>
+      <h2>Plan</h2>
+      <div class="subtitle">Activity 2.1 — Design your robot!</div>
+      <div class="phase-badge">🔨 Phase 2 – Prototyping</div>
+    </div>
+    <div class="tip-box">✏️ <strong>Goal:</strong> Plan exactly what your robot looks like and how it works. Compare two different designs!</div>
+    <p style="background:#e8f4fd;border:2px solid #b3d4f5;border-radius:12px;padding:10px 14px;font-size:0.85rem;font-weight:600;color:#1557b0;margin-bottom:16px;">💡 <strong>New!</strong> Click on any dragged part to rotate ⟲⟳, flip ↔↕, resize ➕➖, or delete 🗑️ it!</p>
+    <div class="card blue">
+      <div class="section-title">🎨 Design Comparison</div>
+      <div class="sketch-pair">
+        <!-- IMPROVED SKETCH PANEL A -->
+        <div class="sketch-panel-v2">
+          <div class="sketch-panel-header">
+            <span style="font-size:1.5rem;">🅰️</span>
+            <h3>Design A</h3>
+          </div>
+          <div class="sketch-body">
+            <div class="sketch-parts-panel">
+              <div class="sketch-parts-title">🧩 Drag Parts to your Drawing:</div>
+              <div>
+                <span class="sketch-part-chip" draggable="true" data-emoji="👁️" ondragstart="onSketchPartDrag(event,'design1')">👁️ Eyes</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="🦾" ondragstart="onSketchPartDrag(event,'design1')">🦾 Arm</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="🎡" ondragstart="onSketchPartDrag(event,'design1')">🎡 Wheel</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="📡" ondragstart="onSketchPartDrag(event,'design1')">📡 Antenna</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="⭐" ondragstart="onSketchPartDrag(event,'design1')">⭐ Star</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="💡" ondragstart="onSketchPartDrag(event,'design1')">💡 Idea</span>
+              </div>
+            </div>
+            <div class="sketch-canvas-wrap" ondragover="event.preventDefault()" ondrop="onSketchDrop(event,'design1')">
+              <canvas class="drawing-canvas" id="canvas-design1" style="height:220px;display:block;width:100%;touch-action:none;background:white;border-radius:12px;"></canvas>
+              <div id="sketch-el-design1" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:4;pointer-events:none;"></div>
+            </div>
+            <div class="sketch-toolbar">
+              <div class="sketch-tool-row">
+                <button class="sk-tool-btn active" onclick="setDrawTool('design1','brush',this)" title="Brush">🖌️ Brush</button>
+                <button class="sk-tool-btn" onclick="setDrawTool('design1','fill',this)" title="Fill Color">🪣 Fill</button>
+                <button class="sk-tool-btn" onclick="setDrawTool('design1','erase',this)" title="Erase">🧹 Erase</button>
+                <button class="dc-size-btn selected" onclick="setDrawSize('design1',3,this)" title="Small">S</button>
+                <button class="dc-size-btn" onclick="setDrawSize('design1',7,this)" title="Medium">M</button>
+                <button class="dc-size-btn" onclick="setDrawSize('design1',14,this)" title="Large">L</button>
+                <button class="dc-size-btn" onclick="setDrawSize('design1',22,this)" title="Extra Large">XL</button>
+                <button class="sk-template-btn" onclick="loadDrawTemplate('design1','robot')">🤖 Robot</button>
+                <button class="sk-template-btn" onclick="loadDrawTemplate('design1','scene')">🏞️ Scene</button>
+              </div>
+              <div class="sketch-tool-row">
+                <div class="color-dot selected" style="background:#1a73e8;" onclick="setColor('#1a73e8','design1',this)"></div>
+                <div class="color-dot" style="background:#34a853;" onclick="setColor('#34a853','design1',this)"></div>
+                <div class="color-dot" style="background:#fbbc04;" onclick="setColor('#fbbc04','design1',this)"></div>
+                <div class="color-dot" style="background:#ea4335;" onclick="setColor('#ea4335','design1',this)"></div>
+                <div class="color-dot" style="background:#000;" onclick="setColor('#000','design1',this)"></div>
+                <button class="sk-action-btn" onclick="undoCanvas('design1')">↩️</button>
+                <button class="sk-action-btn" onclick="clearCanvasConfirm('canvas-design1')">🗑️</button>
+                <label class="sk-action-btn" style="cursor:pointer;">📷<input type="file" accept="image/*" style="display:none" onchange="uploadImage(this,'design1','canvas-design1')"></label>
+                <button class="use-in-poster-btn" onclick="useSketchInPoster('design1')">➡️ Use in Poster</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- IMPROVED SKETCH PANEL B -->
+        <div class="sketch-panel-v2">
+          <div class="sketch-panel-header">
+            <span style="font-size:1.5rem;">🅱️</span>
+            <h3>Design B</h3>
+          </div>
+          <div class="sketch-body">
+            <div class="sketch-parts-panel">
+              <div class="sketch-parts-title">🧩 Drag Parts to your Drawing:</div>
+              <div>
+                <span class="sketch-part-chip" draggable="true" data-emoji="👁️" ondragstart="onSketchPartDrag(event,'design2')">👁️ Eyes</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="🦾" ondragstart="onSketchPartDrag(event,'design2')">🦾 Arm</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="🎡" ondragstart="onSketchPartDrag(event,'design2')">🎡 Wheel</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="📡" ondragstart="onSketchPartDrag(event,'design2')">📡 Antenna</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="⭐" ondragstart="onSketchPartDrag(event,'design2')">⭐ Star</span>
+                <span class="sketch-part-chip" draggable="true" data-emoji="💡" ondragstart="onSketchPartDrag(event,'design2')">💡 Idea</span>
+              </div>
+            </div>
+            <div class="sketch-canvas-wrap" ondragover="event.preventDefault()" ondrop="onSketchDrop(event,'design2')">
+              <canvas class="drawing-canvas" id="canvas-design2" style="height:220px;display:block;width:100%;touch-action:none;background:white;border-radius:12px;"></canvas>
+              <div id="sketch-el-design2" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:4;pointer-events:none;"></div>
+            </div>
+            <div class="sketch-toolbar">
+              <div class="sketch-tool-row">
+                <button class="sk-tool-btn active" onclick="setDrawTool('design2','brush',this)" title="Brush">🖌️ Brush</button>
+                <button class="sk-tool-btn" onclick="setDrawTool('design2','fill',this)" title="Fill Color">🪣 Fill</button>
+                <button class="sk-tool-btn" onclick="setDrawTool('design2','erase',this)" title="Erase">🧹 Erase</button>
+                <button class="dc-size-btn selected" onclick="setDrawSize('design2',3,this)" title="Small">S</button>
+                <button class="dc-size-btn" onclick="setDrawSize('design2',7,this)" title="Medium">M</button>
+                <button class="dc-size-btn" onclick="setDrawSize('design2',14,this)" title="Large">L</button>
+                <button class="dc-size-btn" onclick="setDrawSize('design2',22,this)" title="Extra Large">XL</button>
+                <button class="sk-template-btn" onclick="loadDrawTemplate('design2','robot')">🤖 Robot</button>
+                <button class="sk-template-btn" onclick="loadDrawTemplate('design2','scene')">🏞️ Scene</button>
+              </div>
+              <div class="sketch-tool-row">
+                <div class="color-dot selected" style="background:#34a853;" onclick="setColor('#34a853','design2',this)"></div>
+                <div class="color-dot" style="background:#1a73e8;" onclick="setColor('#1a73e8','design2',this)"></div>
+                <div class="color-dot" style="background:#fbbc04;" onclick="setColor('#fbbc04','design2',this)"></div>
+                <div class="color-dot" style="background:#ea4335;" onclick="setColor('#ea4335','design2',this)"></div>
+                <div class="color-dot" style="background:#000;" onclick="setColor('#000','design2',this)"></div>
+                <button class="sk-action-btn" onclick="undoCanvas('design2')">↩️</button>
+                <button class="sk-action-btn" onclick="clearCanvasConfirm('canvas-design2')">🗑️</button>
+                <label class="sk-action-btn" style="cursor:pointer;">📷<input type="file" accept="image/*" style="display:none" onchange="uploadImage(this,'design2','canvas-design2')"></label>
+                <button class="use-in-poster-btn" onclick="useSketchInPoster('design2')">➡️ Use in Poster</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card green">
+      <div class="section-title">🏆 Which design is better?</div>
+      <label>Compare your two designs. Which one did you choose and why?</label>
+      <textarea id="plan-choice" placeholder="We chose Design ___ because..."></textarea>
+      <label>What are the best features of your chosen design?</label>
+      <textarea id="plan-features" placeholder="The best things about our design are..."></textarea>
+    </div>
+    <div class="notes-area">
+      <div class="section-title" style="color:#7a5000;">📓 Additional Notes</div>
+      <textarea id="plan-notes" placeholder="Add any extra ideas or things you learned here..."></textarea>
+    </div>
+  </div>
+
+  <!-- CREATE -->
+  <div class="page" id="page-5">
+    <div class="page-header" style="background:linear-gradient(135deg,#9c27b0,#4a148c);">
+      <span class="emoji">🔧</span>
+      <h2>Create: AI System &amp; Poster</h2>
+      <div class="subtitle">Activities 2.0, 2.3 &amp; 2.4 — Build your AI!</div>
+      <div class="phase-badge">🔨 Phase 2 – Prototyping &amp; Development</div>
+    </div>
+    <div class="tip-box">🧠 <strong>Goal:</strong> Plan how your AI Robot Helper works AND build your poster!</div>
+
+    <div class="card blue">
+      <div class="section-title">🤔 What Must Our AI Robot Helper Do? (Activity 2.0)</div>
+      <table class="styled-table">
+        <thead><tr><th>Question</th><th>Your Answer</th></tr></thead>
+        <tbody>
+          <tr><td>👤 Who does the AI Robot Helper help?</td><td><textarea id="create-who" placeholder="Write your answer..."></textarea></td></tr>
+          <tr><td>❓ What problem does it solve?</td><td><textarea id="create-problem" placeholder="Write your answer..."></textarea></td></tr>
+          <tr><td>⚙️ What does it do?</td><td><textarea id="create-does" placeholder="Write your answer..."></textarea></td></tr>
+          <tr><td>🧠 How does our AI Robot Helper get smart?</td><td><textarea id="create-smart" placeholder="How does it learn?"></textarea></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="border-color:#e1bee7;background:#fce4ec15;">
+      <div class="section-title" style="color:#7b1fa2;">⚡ The AI System Flow (Activity 2.3)</div>
+      <div class="ai-flow">
+        <div class="flow-box"><span class="flow-icon">📥</span><div class="flow-label">INPUT</div><div style="font-size:0.75rem;color:#888;font-weight:600;">Information goes IN</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box robot"><span class="flow-icon">🤖</span><div class="flow-label">AI ROBOT</div><div style="font-size:0.75rem;color:#2e7d32;font-weight:600;">Thinks &amp; decides</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><span class="flow-icon">📤</span><div class="flow-label">OUTPUT</div><div style="font-size:0.75rem;color:#888;font-weight:600;">Answer comes OUT</div></div>
+      </div>
+      <table class="styled-table" style="margin-top:16px;">
+        <thead><tr><th>AI System Part</th><th>Your Answer</th></tr></thead>
+        <tbody>
+          <tr><td>📥 <strong>Input:</strong> What information goes in?</td><td><textarea id="ai-input" placeholder="e.g. A person says 'help me find the library'..."></textarea></td></tr>
+          <tr><td>⚙️ <strong>AI Process:</strong> What does the AI do with it?</td><td><textarea id="ai-process" placeholder="e.g. It searches a map..."></textarea></td></tr>
+          <tr><td>📤 <strong>Output:</strong> What comes out?</td><td><textarea id="ai-output" placeholder="e.g. It shows directions..."></textarea></td></tr>
+          <tr><td>📚 <strong>Training Data:</strong> Where did the AI learn?</td><td><textarea id="ai-training" placeholder="e.g. It learned from thousands of maps..."></textarea></td></tr>
+          <tr><td>⚖️ <strong>Fairness &amp; Safety:</strong> How does it treat everyone fairly?</td><td><textarea id="ai-fair" placeholder="e.g. It works for all languages..."></textarea></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- POSTER BUILDER v3 — DRAG & DROP ELEMENTS -->
+    <div class="poster-builder-section">
+      <div class="poster-builder-title">🎨 Build Your Poster</div>
+      <div class="poster-builder-subtitle">Drag parts onto the poster, move them around, and resize them! The poster has 3 zones: <strong>Title</strong> at the top, <strong>Drawing</strong> in the middle, and <strong>Description</strong> at the bottom.</div>
+
+      <!-- PARTS PANEL -->
+      <div class="parts-panel">
+        <div class="parts-panel-title">🧩 Drag Parts onto your Poster!</div>
+        <div class="parts-category">
+          <span class="parts-cat-label">🤖 Robot Parts</span>
+          <div class="parts-row">
+            <div class="part-chip" draggable="true" data-emoji="👁️" data-label="Eyes" ondragstart="onPartDragStart(event)"><span class="chip-emoji">👁️</span>Eyes</div>
+            <div class="part-chip" draggable="true" data-emoji="🦾" data-label="Arm" ondragstart="onPartDragStart(event)"><span class="chip-emoji">🦾</span>Arm</div>
+            <div class="part-chip" draggable="true" data-emoji="🎡" data-label="Wheel" ondragstart="onPartDragStart(event)"><span class="chip-emoji">🎡</span>Wheel</div>
+            <div class="part-chip" draggable="true" data-emoji="🤖" data-label="Robot" ondragstart="onPartDragStart(event)"><span class="chip-emoji">🤖</span>Robot</div>
+            <div class="part-chip" draggable="true" data-emoji="📡" data-label="Antenna" ondragstart="onPartDragStart(event)"><span class="chip-emoji">📡</span>Antenna</div>
+          </div>
+        </div>
+        <div class="parts-category">
+          <span class="parts-cat-label">🌿 Environment</span>
+          <div class="parts-row">
+            <div class="part-chip" draggable="true" data-emoji="🌳" data-label="Tree" ondragstart="onPartDragStart(event)"><span class="chip-emoji">🌳</span>Tree</div>
+            <div class="part-chip" draggable="true" data-emoji="☀️" data-label="Sun" ondragstart="onPartDragStart(event)"><span class="chip-emoji">☀️</span>Sun</div>
+            <div class="part-chip" draggable="true" data-emoji="🌍" data-label="Earth" ondragstart="onPartDragStart(event)"><span class="chip-emoji">🌍</span>Earth</div>
+            <div class="part-chip" draggable="true" data-emoji="🌊" data-label="Water" ondragstart="onPartDragStart(event)"><span class="chip-emoji">🌊</span>Water</div>
+            <div class="part-chip" draggable="true" data-emoji="🌱" data-label="Plant" ondragstart="onPartDragStart(event)"><span class="chip-emoji">🌱</span>Plant</div>
+          </div>
+        </div>
+        <div class="parts-category">
+          <span class="parts-cat-label">⭐ Decorations</span>
+          <div class="parts-row">
+            <div class="part-chip" draggable="true" data-emoji="⭐" data-label="Star" ondragstart="onPartDragStart(event)"><span class="chip-emoji">⭐</span>Star</div>
+            <div class="part-chip" draggable="true" data-emoji="➡️" data-label="Arrow" ondragstart="onPartDragStart(event)"><span class="chip-emoji">➡️</span>Arrow</div>
+            <div class="part-chip" draggable="true" data-emoji="💡" data-label="Idea" ondragstart="onPartDragStart(event)"><span class="chip-emoji">💡</span>Idea</div>
+            <div class="part-chip" draggable="true" data-emoji="🚀" data-label="Rocket" ondragstart="onPartDragStart(event)"><span class="chip-emoji">🚀</span>Rocket</div>
+            <div class="part-chip" draggable="true" data-emoji="🧠" data-label="Brain" ondragstart="onPartDragStart(event)"><span class="chip-emoji">🧠</span>Brain</div>
+            <div class="part-chip" draggable="true" data-emoji="❤️" data-label="Heart" ondragstart="onPartDragStart(event)"><span class="chip-emoji">❤️</span>Heart</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRAWING TOOLBAR -->
+      <div style="background:#fff9e6;border:2px solid #ffe082;border-radius:12px;padding:8px 12px;margin-bottom:10px;">
+        <p style="font-size:0.8rem;font-weight:700;color:#7a5000;margin:0;">💡 <strong>Drawing Tips:</strong> Use 🖌️ Brush to draw, 🪣 Fill to color areas, ▭ Box/⬤ Circle for shapes. The Fill tool colors the canvas background — for colored emoji parts, just drag the part you want!</p>
+      </div>
+      <div class="poster-toolbar">
+        <span style="font-weight:800;font-size:0.8rem;color:#7b1fa2;">🌈 Background:</span>
+        <button class="poster-tool-btn" onclick="setPosterBg('#ffffff')">⬜ White</button>
+        <button class="poster-tool-btn" onclick="setPosterBg('sky')">🌤️ Sky</button>
+        <button class="poster-tool-btn" onclick="setPosterBg('space')">🌌 Space</button>
+        <button class="poster-tool-btn" onclick="setPosterBg('nature')">🌿 Nature</button>
+        <button class="poster-tool-btn" onclick="setPosterBg('#fff9db')">🟡 Yellow</button>
+        <button class="poster-tool-btn" onclick="setPosterBg('#fce4ec')">🩷 Pink</button>
+      </div>
+      <div class="poster-toolbar">
+        <span style="font-weight:800;font-size:0.8rem;color:#7b1fa2;">🛠️ Tools:</span>
+        <button class="poster-tool-btn active-tool" id="ptool-draw" onclick="setPosterTool('draw')" title="Brush">🖌️ Brush</button>
+        <button class="poster-tool-btn" id="ptool-fill" onclick="setPosterTool('fill')" title="Fill Areas">🪣 Fill</button>
+        <button class="poster-tool-btn" id="ptool-erase" onclick="setPosterTool('erase')" title="Erase">🧹 Erase</button>
+        <button class="poster-tool-btn" id="ptool-rect" onclick="setPosterTool('rect')">▭ Box</button>
+        <button class="poster-tool-btn" id="ptool-circle" onclick="setPosterTool('circle')">⬤ Circle</button>
+        <button class="poster-tool-btn" id="ptool-text" onclick="addPosterText()">📝 Text</button>
+        <div class="poster-tool-separator"></div>
+        <span style="font-weight:800;font-size:0.75rem;color:#7b1fa2;">Size:</span>
+        <button class="brush-size-btn selected" onclick="setPosterBrush(3,this)" title="Small">S</button>
+        <button class="brush-size-btn" onclick="setPosterBrush(8,this)" title="Medium">M</button>
+        <button class="brush-size-btn" onclick="setPosterBrush(16,this)" title="Large">L</button>
+        <button class="brush-size-btn" onclick="setPosterBrush(28,this)" title="Extra Large">XL</button>
+        <div class="poster-tool-separator"></div>
+        <div class="color-dot selected" style="background:#1a73e8;" onclick="setPosterColor('#1a73e8',this)"></div>
+        <div class="color-dot" style="background:#ea4335;" onclick="setPosterColor('#ea4335',this)"></div>
+        <div class="color-dot" style="background:#34a853;" onclick="setPosterColor('#34a853',this)"></div>
+        <div class="color-dot" style="background:#fbbc04;" onclick="setPosterColor('#fbbc04',this)"></div>
+        <div class="color-dot" style="background:#9c27b0;" onclick="setPosterColor('#9c27b0',this)"></div>
+        <div class="color-dot" style="background:#ff6d00;" onclick="setPosterColor('#ff6d00',this)"></div>
+        <div class="color-dot" style="background:#000000;" onclick="setPosterColor('#000000',this)"></div>
+        <input type="color" id="custom-color" title="Custom color" style="width:28px;height:28px;border:none;border-radius:50%;cursor:pointer;padding:0;" onchange="setPosterColor(this.value,null)">
+      </div>
+
+      <!-- POSTER CANVAS with section guides -->
+      <div id="poster-canvas-wrap" style="position:relative;width:100%;height:520px;border-radius:14px;overflow:hidden;border:3px solid #ce93d8;cursor:crosshair;"
+           ondragover="onPosterDragOver(event)" ondrop="onPosterDrop(event)" ondragleave="onPosterDragLeave(event)">
+        <div id="poster-bg-layer" style="position:absolute;top:0;left:0;width:100%;height:100%;background:white;"></div>
+        <!-- Zone guides -->
+        <div id="poster-guide-overlay" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;">
+          <div style="position:absolute;top:0;left:0;right:0;height:20%;border-bottom:2.5px dashed rgba(26,115,232,0.3);display:flex;align-items:center;justify-content:center;">
+            <span style="background:rgba(26,115,232,0.08);color:#1a73e8;font-family:'Fredoka One',cursive;font-size:0.9rem;padding:4px 14px;border-radius:20px;border:1.5px dashed #1a73e8;">📝 TITLE ZONE</span>
+          </div>
+          <div style="position:absolute;top:20%;left:0;right:0;height:55%;border-bottom:2.5px dashed rgba(52,168,83,0.3);display:flex;align-items:center;justify-content:center;">
+            <span style="background:rgba(52,168,83,0.08);color:#34a853;font-family:'Fredoka One',cursive;font-size:0.9rem;padding:4px 14px;border-radius:20px;border:1.5px dashed #34a853;">🤖 DRAWING ZONE</span>
+          </div>
+          <div style="position:absolute;top:75%;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;">
+            <span style="background:rgba(255,109,0,0.08);color:#ff6d00;font-family:'Fredoka One',cursive;font-size:0.9rem;padding:4px 14px;border-radius:20px;border:1.5px dashed #ff6d00;">📋 DESCRIPTION ZONE</span>
+          </div>
+        </div>
+        <!-- Grid -->
+        <canvas id="poster-grid-canvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:0.15;"></canvas>
+        <!-- Drawing canvas -->
+        <canvas id="poster-canvas" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;"></canvas>
+        <!-- Element layer — emoji parts, images -->
+        <div id="poster-element-layer" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:6;pointer-events:none;"></div>
+      </div>
+
+      <!-- Actions row -->
+      <div class="poster-action-row" style="margin-top:10px;">
+        <button class="poster-dl-btn btn-ripple" onclick="downloadPosterPNG()">📸 Download Poster</button>
+        <label class="poster-tool-btn" style="cursor:pointer;padding:10px 16px;">📷 Upload Photo<input type="file" accept="image/*" style="display:none" onchange="uploadPosterImage(this)"></label>
+        <button class="poster-tool-btn" onclick="alignToGrid()" style="background:#e3f2fd;color:#1557b0;border:2px solid #1a73e8;">📐 Snap to Grid</button>
+        <button class="poster-tool-btn" onclick="undoPoster()" style="background:#fff3e0;color:#e65100;border:2px solid #ff9800;">↩️ Undo</button>
+        <button class="poster-tool-btn" onclick="toggleGuides()" id="guide-toggle-btn" style="background:#f3e5f5;color:#7b1fa2;border:2px solid #9c27b0;">👁️ Hide Guides</button>
+        <button class="poster-tool-btn" style="background:#ffebee;color:#c62828;border:2px solid #ef9a9a;" onclick="clearPosterCanvas()">🗑️ Clear All</button>
+      </div>
+      <p style="font-size:0.85rem;color:#7b1fa2;font-weight:700;margin-top:8px;background:#f9f0ff;border-radius:10px;padding:8px 12px;border:1.5px solid #e1bee7;">💡 <strong>How to use:</strong> Drag parts onto the poster, then click any part to select it. Use the controls to rotate ⟲⟳, flip ↔↕, resize (drag corner), or delete ✕!</p>
+    </div>
+
+    <!-- Poster checklist -->
+    <div class="card yellow">
+      <div class="section-title">📄 Poster Checklist (Activity 2.2)</div>
+      <p style="font-weight:600;margin-bottom:12px;">Your poster must include all of these things. Tick each one when done! ✅</p>
+      <div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">🏷️ Title on the poster</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">🤖 Large robot drawing</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">🏷️ At least 5 labeled parts</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">📥 Inputs shown — what does the robot sense?</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">📤 Outputs shown — what does the robot do?</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">⚖️ Fairness — Is your robot fair for everyone?</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">🎨 Color used on the poster</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">✨ Neat and easy to read</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">👥 All team member names included</span></div>
+      </div>
+    </div>
+
+    <div class="card green">
+      <div class="section-title">🔬 Our Prototype (Activity 2.4)</div>
+      <table class="styled-table">
+        <thead><tr><th>Question</th><th>Your Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Is this the final AI Robot Helper?</td><td><label style="margin:4px 0;"><input type="radio" name="proto-final" value="yes"> ✅ Yes</label><label style="margin:4px 0;"><input type="radio" name="proto-final" value="no"> ❌ No</label></td></tr>
+          <tr><td>🤔 What is a prototype?</td><td><textarea id="proto-what" placeholder="In your own words, what is a prototype?"></textarea></td></tr>
+          <tr><td>⭐ How would you rate your poster?</td><td>
+            <div id="star-rating" style="font-size:1.6rem;cursor:pointer;letter-spacing:4px;">
+              <span onclick="setRating(1)">☆</span><span onclick="setRating(2)">☆</span><span onclick="setRating(3)">☆</span><span onclick="setRating(4)">☆</span><span onclick="setRating(5)">☆</span>
+            </div>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TEST -->
+  <div class="page" id="page-6">
+    <div class="page-header" style="background:linear-gradient(135deg,#ff6d00,#bf360c);">
+      <span class="emoji">✅</span>
+      <h2>Test</h2>
+      <div class="subtitle">Activity 3.0 — How good is your AI Robot?</div>
+      <div class="phase-badge">🔍 Phase 3 – Evaluation &amp; Refinement</div>
+    </div>
+    <div class="tip-box">🧪 <strong>Goal:</strong> Show your AI Robot Helper to others and collect feedback!</div>
+    <div class="card blue">
+      <div class="section-title">📊 Design Evaluation</div>
+      <div class="eval-row"><span class="eval-q">🤖 Does it solve the problem clearly?</span><div class="yn-group"><button class="yn-btn yes-btn" onclick="pickYN(this,'yn1')">✅ Yes</button><button class="yn-btn no-btn" onclick="pickYN(this,'yn1')">❌ No</button></div></div>
+      <div class="eval-row"><span class="eval-q">👤 Is it easy for anyone to use?</span><div class="yn-group"><button class="yn-btn yes-btn" onclick="pickYN(this,'yn2')">✅ Yes</button><button class="yn-btn no-btn" onclick="pickYN(this,'yn2')">❌ No</button></div></div>
+      <div class="eval-row"><span class="eval-q">⚖️ Is the AI fair to everyone?</span><div class="yn-group"><button class="yn-btn yes-btn" onclick="pickYN(this,'yn3')">✅ Yes</button><button class="yn-btn no-btn" onclick="pickYN(this,'yn3')">❌ No</button></div></div>
+      <div class="eval-row"><span class="eval-q">🔒 Is it safe to use?</span><div class="yn-group"><button class="yn-btn yes-btn" onclick="pickYN(this,'yn4')">✅ Yes</button><button class="yn-btn no-btn" onclick="pickYN(this,'yn4')">❌ No</button></div></div>
+      <div class="eval-row"><span class="eval-q">🌿 Is it good for the environment?</span><div class="yn-group"><button class="yn-btn yes-btn" onclick="pickYN(this,'yn5')">✅ Yes</button><button class="yn-btn no-btn" onclick="pickYN(this,'yn5')">❌ No</button></div></div>
+    </div>
+    <div class="card yellow">
+      <div class="section-title">💬 Peer Feedback</div>
+      <table class="styled-table">
+        <thead><tr><th>💬 Feedback Received</th><th>🔧 How Will You Improve?</th></tr></thead>
+        <tbody id="feedback-body">
+          <tr><td><textarea id="fb1" placeholder="What feedback did you get?"></textarea></td><td><textarea id="im1" placeholder="How will you fix it?"></textarea></td></tr>
+          <tr><td><textarea id="fb2" placeholder="What feedback did you get?"></textarea></td><td><textarea id="im2" placeholder="How will you fix it?"></textarea></td></tr>
+          <tr><td><textarea id="fb3" placeholder="What feedback did you get?"></textarea></td><td><textarea id="im3" placeholder="How will you fix it?"></textarea></td></tr>
+        </tbody>
+      </table>
+      <button class="add-row-btn" onclick="addFeedbackRow()">➕ Add More Feedback</button>
+    </div>
+  </div>
+
+  <!-- IMPROVE -->
+  <div class="page" id="page-7">
+    <div class="page-header" style="background:linear-gradient(135deg,#34a853,#1b5e20);">
+      <span class="emoji">⬆️</span>
+      <h2>Improve</h2>
+      <div class="subtitle">Activity 3.1 — Make it even better!</div>
+      <div class="phase-badge">🔍 Phase 3 – Evaluation &amp; Refinement</div>
+    </div>
+    <div class="tip-box">🚀 <strong>Goal:</strong> Based on feedback, make your AI Robot Helper even better!</div>
+    <div class="card blue">
+      <div class="section-title">🔧 Improvements to Make</div>
+      <label>What worked well?</label>
+      <textarea id="improve-well" placeholder="List the things that went really well..."></textarea>
+      <label>What could be better?</label>
+      <textarea id="improve-better" placeholder="List the things you want to improve..."></textarea>
+      <label>What would you do differently next time?</label>
+      <textarea id="improve-different" placeholder="Describe the changes you would make..."></textarea>
+    </div>
+    <div class="card green">
+      <div class="section-title">✨ My Updated Design</div>
+      <div class="draw-area">
+        <img class="draw-img-preview" id="preview-improve" alt="Uploaded">
+        <canvas class="drawing-canvas" id="canvas-improve"></canvas>
+        <div class="draw-controls draw-controls-v2">
+          <div class="dc-row1">
+            <button class="dc-tool-btn dc-active" onclick="setDrawTool('improve','brush',this)" title="Brush">🖌️ Brush</button>
+            <button class="dc-tool-btn" onclick="setDrawTool('improve','fill',this)" title="Fill Color">🪣 Fill</button>
+            <button class="dc-tool-btn" onclick="setDrawTool('improve','erase',this)" title="Erase">🧹 Erase</button>
+            <button class="dc-size-btn selected" onclick="setDrawSize('improve',3,this)" title="Small">S</button>
+            <button class="dc-size-btn" onclick="setDrawSize('improve',7,this)" title="Medium">M</button>
+            <button class="dc-size-btn" onclick="setDrawSize('improve',14,this)" title="Large">L</button>
+            <button class="dc-size-btn" onclick="setDrawSize('improve',22,this)" title="Extra Large">XL</button>
+            <button class="dc-template-btn" onclick="loadDrawTemplate('improve','robot')">🤖 Robot Template</button>
+          </div>
+          <div class="dc-row2">
+            <div class="color-dot selected" style="background:#34a853;" onclick="setColor('#34a853','improve',this)"></div>
+            <div class="color-dot" style="background:#1a73e8;" onclick="setColor('#1a73e8','improve',this)"></div>
+            <div class="color-dot" style="background:#fbbc04;" onclick="setColor('#fbbc04','improve',this)"></div>
+            <div class="color-dot" style="background:#ea4335;" onclick="setColor('#ea4335','improve',this)"></div>
+            <div class="color-dot" style="background:#000;" onclick="setColor('#000','improve',this)"></div>
+            <button class="dc-action-btn" onclick="undoCanvas('improve')">↩️ Undo</button>
+            <button class="dc-action-btn" onclick="clearCanvasConfirm('canvas-improve')">🗑️ Clear</button>
+            <label class="upload-img-btn" style="cursor:pointer;">📷 Upload<input type="file" accept="image/*" style="display:none" onchange="uploadImage(this,'improve','canvas-improve')"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESENT -->
+  <div class="page" id="page-8">
+    <div class="page-header" style="background:linear-gradient(135deg,#9c27b0,#4a148c);">
+      <span class="emoji">🌟</span>
+      <h2>Present</h2>
+      <div class="subtitle">Activity 4.0 — Show your AI Robot to the world!</div>
+      <div class="phase-badge">🎤 Phase 4 – Project Presentation</div>
+    </div>
+    <div class="tip-box">🎤 <strong>Goal:</strong> Get ready to present your AI Robot Helper! Practice your answers below.</div>
+    <div class="card blue">
+      <div class="section-title">📋 Presentation Checklist</div>
+      <div class="pres-checklist">
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">✅ Our poster is complete and neat</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">🤖 We can explain what our AI Robot Helper does</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">📥 We can name the inputs and outputs</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">⚖️ We can explain how it is fair and safe</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">🌟 We practiced speaking clearly</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="check-label">🧠 We are ready to answer questions</span></div>
+      </div>
+    </div>
+    <div class="card" style="border-color:#e1bee7;background:#f9f0ff;">
+      <div class="section-title" style="color:#7b1fa2;">❓ Practice Questions</div>
+      <div class="present-question">
+        <div class="q-label">Question 1 🤖</div>
+        <p style="font-weight:700;margin-bottom:8px;">What does your AI Robot Helper do? Who does it help?</p>
+        <textarea id="pres-q1" placeholder="Write or speak your answer here..."></textarea>
+      </div>
+      <div class="present-question">
+        <div class="q-label">Question 2 ⚡</div>
+        <p style="font-weight:700;margin-bottom:8px;">How does your AI Robot Helper work? What are the inputs and outputs?</p>
+        <textarea id="pres-q2" placeholder="Write or speak your answer here..."></textarea>
+      </div>
+      <div class="present-question">
+        <div class="q-label">Question 3 🧠</div>
+        <p style="font-weight:700;margin-bottom:8px;">How did your AI Robot Helper learn? How is it fair and safe?</p>
+        <textarea id="pres-q3" placeholder="Write or speak your answer here..."></textarea>
+      </div>
+      <div class="present-question">
+        <div class="q-label">Question 4 🌍</div>
+        <p style="font-weight:700;margin-bottom:8px;">What would you change or improve next time?</p>
+        <textarea id="pres-q4" placeholder="Write or speak your answer here..."></textarea>
+      </div>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,#fff9c4,#fff3e0);border-color:#ffe082;text-align:center;padding:32px;">
+      <div style="font-size:3rem;margin-bottom:10px;">🎉🤖🏆</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:1.8rem;color:#f57f17;margin-bottom:8px;">Congratulations!</div>
+      <p style="font-weight:700;color:#7a5000;font-size:1.05rem;">You completed the AI Robot Helper Project!<br>You are an AI Designer! 🌟</p>
+      <div style="margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-ripple" onclick="downloadPDF()">📥 Download Full Project (PDF)</button>
+        <button style="background:rgba(26,115,232,0.1);color:var(--blue);border:2px solid var(--blue);border-radius:30px;padding:12px 24px;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;" onclick="openTeacherModal()">📧 Send to Teacher</button>
+      </div>
+    </div>
+    <div class="notes-area">
+      <div class="section-title" style="color:#7a5000;">📓 Additional Notes</div>
+      <textarea id="present-notes" placeholder="Add anything else you want to remember..."></textarea>
+    </div>
+  </div>
+
+</div><!-- end #main -->
+
+<!-- BOTTOM NAV -->
+<div id="nav-footer">
+  <button class="btn btn-ghost btn-ripple" id="prev-btn" onclick="prevTab()" style="padding:10px 20px;font-size:0.9rem;">◀ Back</button>
+  <div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:11%"></div></div>
+    <div class="progress-label" id="progress-label">1 / 9</div>
+  </div>
+  <button class="btn btn-primary btn-ripple" id="next-btn" onclick="nextTab()" style="padding:10px 20px;font-size:0.9rem;">Next ▶</button>
+</div>
+
+<!-- POSTER FEEDBACK TOAST -->
+<div id="poster-toast">⭐ Great job!</div>
+
+<!-- TEXT INPUT OVERLAY -->
+<div id="text-overlay-backdrop" onclick="cancelTextInput()"></div>
+<div id="text-input-overlay">
+  <h3>📝 Add Text to Poster</h3>
+  <label>What do you want to write?</label>
+  <input type="text" id="text-input-field" placeholder="e.g. My AI Robot Helper" onkeydown="if(event.key==='Enter')confirmTextInput()">
+  <label>Text size:</label>
+  <select id="text-size-select">
+    <option value="16">Small</option>
+    <option value="24" selected>Medium</option>
+    <option value="36">Large</option>
+    <option value="48">Very Large</option>
+  </select>
+  <div class="modal-btn-row">
+    <button class="modal-send-btn" onclick="confirmTextInput()">✅ Add Text</button>
+    <button class="modal-cancel-btn" onclick="cancelTextInput()">Cancel</button>
+  </div>
+</div>
+
+<!-- TEACHER EMAIL MODAL -->
+<div id="teacher-backdrop" onclick="closeTeacherModal()"></div>
+<div id="teacher-modal">
+  <h3>📧 Send to Teacher</h3>
+  <p>This will open your email app with your project details. No login needed!</p>
+  <label>Teacher's Email Address:</label>
+  <input type="text" id="teacher-email" placeholder="teacher@school.com">
+  <label>Message to Teacher:</label>
+  <textarea id="teacher-message" style="min-height:80px;" placeholder="Hi Teacher, here is our AI Robot Helper project..."></textarea>
+  <div class="modal-btn-row">
+    <button class="modal-send-btn" onclick="sendToTeacher()">📧 Open Email App</button>
+    <button class="modal-cancel-btn" onclick="closeTeacherModal()">Cancel</button>
+  </div>
+  <p style="font-size:0.8rem;color:#999;margin-top:12px;">⚠️ This will open your email app. No email is sent automatically.</p>
+</div>
+
+<!-- PDF OVERLAY -->
+<div id="pdf-overlay">
+  <div class="pdf-spinner"></div>
+  <h2>Creating your PDF...</h2>
+  <p>Please wait a moment! ✨</p>
+</div>
+
+<script>
+// ===== TAB MANAGEMENT =====
+let currentTab = 0;
+const totalTabs = 9;
+
+function showTab(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n].classList.add('active');
+  currentTab = n;
+  updateNav();
+  window.scrollTo(0, 0);
+  setTimeout(initVisibleCanvases, 50);
+  if (n === 5) setTimeout(initPosterCanvas, 60);
+}
+function nextTab() { if (currentTab < totalTabs - 1) showTab(currentTab + 1); }
+function prevTab() { if (currentTab > 0) showTab(currentTab - 1); }
+function updateNav() {
+  document.getElementById('prev-btn').style.opacity = currentTab === 0 ? '0.4' : '1';
+  document.getElementById('next-btn').style.opacity = currentTab === totalTabs - 1 ? '0.4' : '1';
+  const pct = Math.round(((currentTab + 1) / totalTabs) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = (currentTab + 1) + ' / ' + totalTabs;
+}
+
+// ===== TEAM ROLES — ADD / REMOVE MEMBERS =====
+let _memberCount = 3; // we start with 3 rows in the markup
+function addMember() {
+  const tbody = document.getElementById('roles-body');
+  if (!tbody) return;
+  if (tbody.children.length >= 12) {
+    toastFeedback ? toastFeedback('👥 Max 12 members!') : alert('Maximum of 12 team members.');
+    return;
+  }
+  _memberCount++;
+  const n = _memberCount;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Name..." id="r${n}-name"></td>
+    <td><select id="r${n}-role"><option value="">Select role...</option><option>👑 Leader</option><option>🎨 Designer</option><option>🔬 Researcher</option><option>🎤 Presenter</option><option>🛠️ Builder</option><option>📝 Note Taker</option></select></td>
+    <td><textarea placeholder="What will this person do?" id="r${n}-resp"></textarea></td>
+    <td><button class="del-row-btn" onclick="deleteRow(this)" title="Remove this member">✕</button></td>`;
+  // Friendly entrance animation
+  tr.style.opacity = '0';
+  tr.style.transform = 'translateY(-6px)';
+  tr.style.transition = 'opacity 0.25s, transform 0.25s';
+  tbody.appendChild(tr);
+  requestAnimationFrame(() => { tr.style.opacity = '1'; tr.style.transform = 'translateY(0)'; });
+}
+function deleteRow(btn) {
+  const tbody = document.getElementById('roles-body');
+  if (!tbody) return;
+  if (tbody.children.length <= 1) {
+    alert('You need at least one team member!');
+    return;
+  }
+  const tr = btn.closest('tr');
+  if (!tr) return;
+  if (!confirm('Remove this team member?')) return;
+  tr.style.transition = 'opacity 0.2s, transform 0.2s';
+  tr.style.opacity = '0';
+  tr.style.transform = 'translateX(-12px)';
+  setTimeout(() => tr.remove(), 200);
+}
+function deleteLastRow() {
+  const tbody = document.getElementById('roles-body');
+  if (!tbody) return;
+  if (tbody.children.length <= 1) {
+    alert('You need at least one team member!');
+    return;
+  }
+  if (!confirm('Remove the last team member?')) return;
+  const last = tbody.lastElementChild;
+  last.style.transition = 'opacity 0.2s, transform 0.2s';
+  last.style.opacity = '0';
+  last.style.transform = 'translateX(-12px)';
+  setTimeout(() => last.remove(), 200);
+}
+
+// ===== DRAWING =====
+const drawState = {};
+const drawHistory = {}; // undo stacks per canvas
+
+function initCanvas(id) {
+  const canvas = document.getElementById(id);
+  if (!canvas || canvas._initialized) return;
+  canvas._initialized = true;
+  const key = id.replace('canvas-', '');
+  drawState[key] = { drawing: false, color: '#1a73e8', size: 3, tool: 'brush' };
+  drawHistory[key] = [];
+  canvas.width = canvas.offsetWidth || 600;
+  canvas.height = parseInt(canvas.style.height) || 220;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = drawState[key].color;
+  ctx.lineWidth = drawState[key].size;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const src = e.touches ? e.touches[0] : e;
+    return { x: (src.clientX - rect.left) * scaleX, y: (src.clientY - rect.top) * scaleY };
+  }
+  function saveSnapshot() {
+    const hist = drawHistory[key];
+    hist.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (hist.length > 20) hist.shift();
+  }
+  function strokeAt(p) {
+    const tool = drawState[key].tool;
+    if (tool === 'erase') {
+      const r = (drawState[key].size || 3) * 3.5;
+      ctx.clearRect(p.x - r, p.y - r, r * 2, r * 2);
+    } else {
+      // brush / pen — smooth round stroke
+      ctx.strokeStyle = drawState[key].color;
+      ctx.lineWidth = drawState[key].size;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineTo(p.x, p.y); ctx.stroke();
+    }
+  }
+  canvas.addEventListener('mousedown', e => {
+    const tool = drawState[key].tool;
+    saveSnapshot();
+    if (tool === 'fill') {
+      const p = getPos(e);
+      floodFill(ctx, Math.round(p.x), Math.round(p.y), drawState[key].color, canvas.width, canvas.height);
+      return;
+    }
+    drawState[key].drawing = true;
+    const p = getPos(e);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y);
+    strokeAt(p);
+  });
+  canvas.addEventListener('mousemove', e => {
+    if (!drawState[key].drawing) return;
+    strokeAt(getPos(e));
+  });
+  function stopDraw() { drawState[key].drawing = false; }
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseleave', stopDraw);
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const tool = drawState[key].tool;
+    saveSnapshot();
+    if (tool === 'fill') {
+      const p = getPos(e);
+      floodFill(ctx, Math.round(p.x), Math.round(p.y), drawState[key].color, canvas.width, canvas.height);
+      return;
+    }
+    drawState[key].drawing = true;
+    const p = getPos(e);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y);
+    strokeAt(p);
+  }, {passive:false});
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!drawState[key].drawing) return;
+    strokeAt(getPos(e));
+  }, {passive:false});
+  canvas.addEventListener('touchend', stopDraw);
+}
+
+// ===== FLOOD FILL (paint bucket) =====
+function hexToRgb(hex) {
+  hex = (hex || '#000000').replace('#','').trim();
+  if (hex.length === 3) hex = hex.split('').map(c => c+c).join('');
+  const n = parseInt(hex, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
+}
+function floodFill(ctx, x, y, hex, w, h) {
+  if (x < 0 || y < 0 || x >= w || y >= h) return;
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const idx0 = (y * w + x) * 4;
+  const tR = d[idx0], tG = d[idx0+1], tB = d[idx0+2], tA = d[idx0+3];
+  const [fR, fG, fB, fA] = hexToRgb(hex);
+  if (tR === fR && tG === fG && tB === fB && tA === fA) return;
+  const tol = 22;
+  function match(i) {
+    return Math.abs(d[i]   - tR) <= tol &&
+           Math.abs(d[i+1] - tG) <= tol &&
+           Math.abs(d[i+2] - tB) <= tol &&
+           Math.abs(d[i+3] - tA) <= tol;
+  }
+  // Scanline flood fill (iterative)
+  const stack = [[x, y]];
+  while (stack.length) {
+    const [sx, sy] = stack.pop();
+    let nx = sx;
+    let leftIdx = (sy * w + nx) * 4;
+    while (nx >= 0 && match(leftIdx)) { nx--; leftIdx -= 4; }
+    nx++; leftIdx += 4;
+    let spanAbove = false, spanBelow = false;
+    while (nx < w && match(leftIdx)) {
+      d[leftIdx]   = fR;
+      d[leftIdx+1] = fG;
+      d[leftIdx+2] = fB;
+      d[leftIdx+3] = fA;
+      if (sy > 0) {
+        const ai = leftIdx - w * 4;
+        if (!spanAbove && match(ai)) { stack.push([nx, sy - 1]); spanAbove = true; }
+        else if (spanAbove && !match(ai)) { spanAbove = false; }
+      }
+      if (sy < h - 1) {
+        const bi = leftIdx + w * 4;
+        if (!spanBelow && match(bi)) { stack.push([nx, sy + 1]); spanBelow = true; }
+        else if (spanBelow && !match(bi)) { spanBelow = false; }
+      }
+      nx++; leftIdx += 4;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function initVisibleCanvases() {
+  document.querySelectorAll('.drawing-canvas').forEach(c => initCanvas(c.id));
+}
+
+function setColor(color, key, dot) {
+  if (!drawState[key]) drawState[key] = { tool: 'brush', size: 3 };
+  drawState[key].color = color;
+  // If the current tool is erase, switch back to brush (a color implies drawing).
+  // Otherwise preserve current tool (brush, fill, etc.) so changing color doesn't
+  // surprise-switch tools.
+  if (drawState[key].tool === 'erase') drawState[key].tool = 'brush';
+  const canvas = document.getElementById('canvas-' + key);
+  if (canvas) { const ctx = canvas.getContext('2d'); ctx.strokeStyle = color; ctx.lineWidth = drawState[key].size || 3; }
+  if (dot) {
+    const container = dot.closest('.draw-controls') || dot.closest('.sketch-toolbar') || dot.parentElement;
+    if (container) container.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+    dot.classList.add('selected');
+  }
+}
+
+function setDrawTool(key, tool, btn) {
+  if (!drawState[key]) drawState[key] = {};
+  // Legacy alias: any old "pen" calls become "brush"
+  if (tool === 'pen') tool = 'brush';
+  drawState[key].tool = tool;
+  if (btn) {
+    // Support all toolbar layouts
+    const row = btn.closest('.dc-row1') || btn.closest('.sketch-tool-row') || btn.parentElement;
+    if (row) {
+      row.querySelectorAll('.dc-tool-btn,.sk-tool-btn').forEach(b => b.classList.remove('dc-active','active'));
+      btn.classList.add(btn.classList.contains('sk-tool-btn') ? 'active' : 'dc-active');
+    }
+  }
+}
+
+function setDrawSize(key, size, btn) {
+  if (!drawState[key]) drawState[key] = {};
+  drawState[key].size = size;
+  // If user picks a size while in erase, that's fine - sizes apply to erase too.
+  // If user picks a size while in fill, switch them to brush so size is meaningful.
+  if (drawState[key].tool === 'fill') drawState[key].tool = 'brush';
+  if (btn) {
+    const row = btn.closest('.dc-row1') || btn.closest('.sketch-tool-row') || btn.parentElement;
+    if (row) row.querySelectorAll('.dc-size-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+}
+
+function undoCanvas(key) {
+  const hist = drawHistory[key];
+  if (!hist || hist.length === 0) return;
+  const canvas = document.getElementById('canvas-' + key);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const snap = hist.pop();
+  ctx.putImageData(snap, 0, 0);
+}
+
+function clearCanvasConfirm(id) {
+  if (!confirm('Are you sure you want to clear this drawing?')) return;
+  clearCanvas(id);
+  const key = id.replace('canvas-', '');
+  if (drawHistory[key]) drawHistory[key] = [];
+}
+
+function clearCanvas(id) {
+  const canvas = document.getElementById(id);
+  if (canvas) { const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+}
+
+// Legacy support
+function toggleEraser(key) { setDrawTool(key, 'erase', null); }
+
+function loadDrawTemplate(key, type) {
+  const canvas = document.getElementById('canvas-' + key);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  // Save to history before loading
+  if (!drawHistory[key]) drawHistory[key] = [];
+  drawHistory[key].push(ctx.getImageData(0, 0, w, h));
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.strokeStyle = '#b0bec5';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  ctx.font = 'bold 11px Nunito, sans-serif';
+  ctx.fillStyle = '#b0bec5';
+  ctx.textAlign = 'center';
+  if (type === 'robot') {
+    // Robot outline template
+    const cx = w/2, cy = h/2;
+    // Head
+    ctx.strokeRect(cx-40, cy-80, 80, 60);
+    ctx.fillText('HEAD', cx, cy-46);
+    // Eyes
+    ctx.strokeRect(cx-28, cy-68, 18, 14);
+    ctx.strokeRect(cx+10, cy-68, 18, 14);
+    // Body
+    ctx.strokeRect(cx-50, cy-16, 100, 70);
+    ctx.fillText('BODY', cx, cy+22);
+    // Arms
+    ctx.strokeRect(cx-80, cy-10, 26, 50);
+    ctx.fillText('ARM', cx-67, cy+18);
+    ctx.strokeRect(cx+54, cy-10, 26, 50);
+    ctx.fillText('ARM', cx+67, cy+18);
+    // Legs
+    ctx.strokeRect(cx-38, cy+54, 28, 40);
+    ctx.strokeRect(cx+10, cy+54, 28, 40);
+    ctx.fillText('LEGS', cx, cy+80);
+    // Antenna
+    ctx.beginPath(); ctx.moveTo(cx, cy-80); ctx.lineTo(cx, cy-100); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy-104, 6, 0, Math.PI*2); ctx.stroke();
+    ctx.fillText('Draw your robot here!', cx, h-8);
+  } else if (type === 'scene') {
+    // Scene template: ground, sky, sun
+    ctx.beginPath(); ctx.moveTo(0, h*0.65); ctx.lineTo(w, h*0.65); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w*0.85, h*0.15, 28, 0, Math.PI*2); ctx.stroke();
+    ctx.fillText('SKY', w*0.2, h*0.2);
+    ctx.fillText('GROUND', w*0.2, h*0.8);
+    ctx.fillText('SUN', w*0.85, h*0.38);
+    // House outline
+    ctx.beginPath(); ctx.moveTo(w*0.25, h*0.65); ctx.lineTo(w*0.25, h*0.4); ctx.lineTo(w*0.5, h*0.25); ctx.lineTo(w*0.75, h*0.4); ctx.lineTo(w*0.75, h*0.65); ctx.closePath(); ctx.stroke();
+    ctx.fillText('Draw the PROBLEM here!', w/2, h-8);
+  }
+  ctx.restore();
+}
+
+function uploadImage(input, key, canvasId) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+      const dx = (canvas.width - img.width * scale) / 2;
+      const dy = (canvas.height - img.height * scale) / 2;
+      ctx.drawImage(img, dx, dy, img.width * scale, img.height * scale);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ===== POSTER BUILDER V3 — DRAG & DROP ELEMENT SYSTEM =====
+let posterCtx, posterCanvas, posterGridCanvas, posterTool = 'draw', posterColor = '#1a73e8', posterBrush = 3;
+let posterDrawing = false, posterStartX, posterStartY, posterSnapshot;
+let posterHistory = [];
+let posterElements = []; // [{id, emoji, x, y, size, rotation, flipH, flipV, locked, type}]
+let selectedElementId = null;
+let guidesVisible = true;
+let _dragEmoji = null, _dragLabel = null;
+
+// ——— TOAST FEEDBACK ———
+let _toastTimer = null;
+function toastFeedback(msg) {
+  const t = document.getElementById('poster-toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// Snap to grid helper
+function snapToGrid(val, gridSize) { return Math.round(val / gridSize) * gridSize; }
+
+function drawPosterGrid() {
+  if (!posterGridCanvas) return;
+  const ctx = posterGridCanvas.getContext('2d');
+  const w = posterGridCanvas.width, h = posterGridCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = '#1a73e8'; ctx.lineWidth = 0.5;
+  const gs = 40;
+  for (let x = 0; x <= w; x += gs) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y <= h; y += gs) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+}
+
+// ——— DRAG FROM PARTS PANEL ———
+function onPartDragStart(e) {
+  _dragEmoji = e.currentTarget.dataset.emoji;
+  _dragLabel = e.currentTarget.dataset.label;
+  e.dataTransfer.effectAllowed = 'copy';
+}
+
+function onPosterDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+  document.getElementById('poster-canvas-wrap').classList.add('drag-over');
+}
+function onPosterDragLeave(e) {
+  document.getElementById('poster-canvas-wrap').classList.remove('drag-over');
+}
+function onPosterDrop(e) {
+  e.preventDefault();
+  document.getElementById('poster-canvas-wrap').classList.remove('drag-over');
+  if (!_dragEmoji) return;
+  const wrap = document.getElementById('poster-canvas-wrap');
+  const rect = wrap.getBoundingClientRect();
+  const wh = wrap.offsetHeight || 520;
+  // Raw drop position (centered on emoji since we subtract half of default size)
+  let x = e.clientX - rect.left - 24;
+  let y = e.clientY - rect.top - 24;
+  
+  // Smart zone-based snapping:
+  // Title zone: 0-20%, Drawing zone: 20-75%, Description zone: 75-100%
+  // If dropping in a zone for the first time, center it nicely in that zone
+  const yPercent = y / wh;
+  if (yPercent < 0.20) {
+    // Title zone — center horizontally, place at 10% vertical
+    x = Math.round((rect.width / 2) - 24);
+    y = Math.round(wh * 0.10);
+  } else if (yPercent >= 0.20 && yPercent < 0.75) {
+    // Drawing zone — snap to 40px grid for neat alignment
+    x = snapToGrid(x, 40);
+    y = snapToGrid(y, 40);
+  } else {
+    // Description zone — center horizontally, place at 82% vertical
+    x = Math.round((rect.width / 2) - 24);
+    y = Math.round(wh * 0.82);
+  }
+  
+  addPosterElement(_dragEmoji, x, y, 48);
+  _dragEmoji = null; _dragLabel = null;
+  toastFeedback('✨ Part added!');
+}
+
+function addPosterElement(emoji, x, y, size) {
+  const id = Date.now() + Math.random();
+  const wrap = document.getElementById('poster-canvas-wrap');
+  const ww = wrap?.offsetWidth || 600;
+  const wh = wrap?.offsetHeight || 520;
+  
+  // Prevent full overlap — nudge by grid increments (40px) until clear
+  let nudge = 0;
+  const GRID = 40;
+  while (nudge < 8) {
+    const tooClose = posterElements.some(el => {
+      const dx = Math.abs(el.x - x), dy = Math.abs(el.y - y);
+      // Collision if centers are within one grid cell
+      return dx < GRID && dy < GRID;
+    });
+    if (!tooClose) break;
+    // Nudge along a spiral: right, down, left, up pattern
+    const dir = nudge % 4;
+    if (dir === 0) x += GRID;
+    else if (dir === 1) y += GRID;
+    else if (dir === 2) x -= GRID * 2;
+    else y -= GRID;
+    nudge++;
+  }
+  
+  // Clamp to canvas bounds
+  x = Math.max(0, Math.min(x, ww - size));
+  y = Math.max(0, Math.min(y, wh - size));
+  
+  posterElements.push({ id, emoji, x, y, size, rotation: 0, flipH: false, flipV: false });
+  renderPosterElements();
+  // Auto-select the newly added element so controls appear immediately
+  selectElement(id);
+}
+
+function renderPosterElements() {
+  const layer = document.getElementById('poster-element-layer');
+  if (!layer) return;
+  layer.innerHTML = '';
+  layer.style.pointerEvents = 'auto';
+  posterElements.forEach(el => {
+    const wrap = document.createElement('div');
+    wrap.className = 'poster-element' + (el.id === selectedElementId ? ' selected' : '');
+
+    // Build transform string
+    let transforms = [];
+    if (el.flipH) transforms.push('scaleX(-1)');
+    if (el.flipV) transforms.push('scaleY(-1)');
+    const rotTransform = `rotate(${el.rotation || 0}deg)`;
+    const flipTransform = transforms.join(' ');
+
+    wrap.style.cssText = `left:${el.x}px;top:${el.y}px;width:${el.size}px;height:${el.size}px;font-size:${el.size * 0.82}px;transform:${rotTransform};transform-origin:center center;`;
+
+    wrap.dataset.id = el.id;
+
+    // Simplified controls popup - essential actions only
+    const ctrl = document.createElement('div');
+    ctrl.className = 'el-controls';
+    ctrl.innerHTML = `
+      <button class="el-ctrl-btn" onclick="event.stopPropagation();rotateEl('${el.id}',-15)" title="Rotate Left">⟲</button>
+      <button class="el-ctrl-btn" onclick="event.stopPropagation();rotateEl('${el.id}',15)" title="Rotate Right">⟳</button>
+      <button class="el-ctrl-btn" onclick="event.stopPropagation();flipElH('${el.id}')" title="Flip Horizontal">↔</button>
+      <button class="el-ctrl-btn" onclick="event.stopPropagation();flipElV('${el.id}')" title="Flip Vertical">↕</button>
+      <button class="el-ctrl-btn del" onclick="event.stopPropagation();deleteEl('${el.id}')" title="Delete">✕</button>
+    `;
+
+    const content = document.createElement('div');
+    content.className = 'el-content';
+    content.style.cssText = `transform:${flipTransform};display:inline-block;`;
+    content.textContent = el.emoji;
+
+    const resizeHandle = document.createElement('div');
+    resizeHandle.className = 'resize-handle';
+
+    wrap.appendChild(ctrl);
+    wrap.appendChild(content);
+    wrap.appendChild(resizeHandle);
+    layer.appendChild(wrap);
+
+    // Select and drag on click
+    wrap.addEventListener('mousedown', e => {
+      e.stopPropagation();
+      // Don't drag if clicking a control button
+      if (e.target.closest('.el-controls')) return;
+      selectElement(el.id);
+      wrap.style.cursor = 'grabbing';
+      wrap.style.opacity = '0.8';
+      // Start drag
+      const rect = layer.getBoundingClientRect();
+      const offX = e.clientX - rect.left - el.x;
+      const offY = e.clientY - rect.top - el.y;
+      const onMove = mv => {
+        const ww = layer.offsetWidth, wh = layer.offsetHeight;
+        el.x = Math.max(0, Math.min(mv.clientX - rect.left - offX, ww - el.size));
+        el.y = Math.max(0, Math.min(mv.clientY - rect.top - offY, wh - el.size));
+        wrap.style.left = el.x + 'px';
+        wrap.style.top = el.y + 'px';
+      };
+      const onUp = () => { 
+        wrap.style.cursor = 'grab';
+        wrap.style.opacity = '1';
+        document.removeEventListener('mousemove', onMove); 
+        document.removeEventListener('mouseup', onUp); 
+      };
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+
+    // Touch drag
+    wrap.addEventListener('touchstart', e => {
+      e.stopPropagation(); e.preventDefault();
+      if (e.target.closest('.el-controls')) return;
+      selectElement(el.id);
+      const rect = layer.getBoundingClientRect();
+      const t = e.touches[0];
+      const offX = t.clientX - rect.left - el.x;
+      const offY = t.clientY - rect.top - el.y;
+      const onMove = mv => {
+        const touch = mv.touches[0];
+        const ww = layer.offsetWidth, wh = layer.offsetHeight;
+        el.x = Math.max(0, Math.min(touch.clientX - rect.left - offX, ww - el.size));
+        el.y = Math.max(0, Math.min(touch.clientY - rect.top - offY, wh - el.size));
+        wrap.style.left = el.x + 'px';
+        wrap.style.top = el.y + 'px';
+      };
+      const onUp = () => { 
+        document.removeEventListener('touchmove', onMove); 
+        document.removeEventListener('touchend', onUp); 
+      };
+      document.addEventListener('touchmove', onMove, {passive:false});
+      document.addEventListener('touchend', onUp);
+    }, {passive:false});
+
+    // Resize handle
+    resizeHandle.addEventListener('mousedown', e => {
+      e.stopPropagation();
+      const startX = e.clientX, startSize = el.size;
+      const onMove = mv => {
+        const delta = mv.clientX - startX;
+        el.size = Math.max(24, Math.min(180, startSize + delta));
+        wrap.style.width = el.size + 'px';
+        wrap.style.height = el.size + 'px';
+        content.style.fontSize = (el.size * 0.82) + 'px';
+      };
+      const onUp = () => { renderPosterElements(); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+  });
+
+  // Deselect when clicking empty layer
+  layer.addEventListener('mousedown', e => {
+    if (e.target === layer) { selectedElementId = null; renderPosterElements(); }
+  });
+}
+
+function selectElement(id) {
+  selectedElementId = id;
+  renderPosterElements();
+}
+
+function deleteEl(id) {
+  posterElements = posterElements.filter(e => e.id != id);
+  selectedElementId = null;
+  renderPosterElements();
+}
+
+function rotateEl(id, degrees) {
+  const el = posterElements.find(e => e.id == id);
+  if (el) { el.rotation = ((el.rotation || 0) + degrees + 360) % 360; renderPosterElements(); }
+}
+function flipElH(id) {
+  const el = posterElements.find(e => e.id == id);
+  if (el) { el.flipH = !el.flipH; renderPosterElements(); }
+}
+function flipElV(id) {
+  const el = posterElements.find(e => e.id == id);
+  if (el) { el.flipV = !el.flipV; renderPosterElements(); }
+}
+function alignToGrid() {
+  const wrap = document.getElementById('poster-canvas-wrap');
+  const ww = wrap ? wrap.offsetWidth : 600;
+  const wh = wrap ? wrap.offsetHeight : 520;
+  const GS = 40;
+  posterElements.forEach(el => {
+    el.x = Math.max(0, Math.min(snapToGrid(el.x, GS), ww - el.size));
+    el.y = Math.max(0, Math.min(snapToGrid(el.y, GS), wh - el.size));
+  });
+  renderPosterElements();
+  toastFeedback('📐 Aligned to grid!');
+}
+
+function savePosterSnapshot() {
+  if (!posterCtx || !posterCanvas) return;
+  posterHistory.push(posterCtx.getImageData(0, 0, posterCanvas.width, posterCanvas.height));
+  if (posterHistory.length > 20) posterHistory.shift();
+}
+
+function undoPoster() {
+  if (posterHistory.length === 0) return;
+  const snap = posterHistory.pop();
+  if (posterCtx) posterCtx.putImageData(snap, 0, 0);
+}
+
+function toggleGuides() {
+  guidesVisible = !guidesVisible;
+  const overlay = document.getElementById('poster-guide-overlay');
+  const btn = document.getElementById('guide-toggle-btn');
+  if (overlay) overlay.style.opacity = guidesVisible ? '1' : '0';
+  if (btn) btn.textContent = guidesVisible ? '👁️ Hide Guides' : '👁️ Show Guides';
+}
+
+function autoArrangePoster() {
+  if (!posterCtx || !posterCanvas) return;
+  savePosterSnapshot();
+  const wrap = document.getElementById('poster-canvas-wrap');
+  const ww = wrap.offsetWidth, wh = wrap.offsetHeight;
+  if (posterElements.length > 0) {
+    const cols = Math.ceil(Math.sqrt(posterElements.length));
+    posterElements.forEach((el, i) => {
+      el.x = snapToGrid(ww * 0.1 + (i % cols) * (ww * 0.8 / Math.max(cols-1, 1)), 20);
+      el.y = snapToGrid(wh * 0.25 + Math.floor(i / cols) * (wh * 0.5 / Math.max(Math.ceil(posterElements.length/cols)-1, 1)), 20);
+    });
+    renderPosterElements();
+  }
+  toastFeedback('✨ Nice design!');
+}
+
+function initPosterCanvas() {
+  posterCanvas = document.getElementById('poster-canvas');
+  posterGridCanvas = document.getElementById('poster-grid-canvas');
+  if (!posterCanvas || posterCanvas._init) return;
+  posterCanvas._init = true;
+  const wrap = document.getElementById('poster-canvas-wrap');
+  const w = wrap.offsetWidth;
+  const h = wrap.offsetHeight || 520;
+  posterCanvas.width = w;
+  posterCanvas.height = h;
+  if (posterGridCanvas) { posterGridCanvas.width = w; posterGridCanvas.height = h; drawPosterGrid(); }
+  posterCtx = posterCanvas.getContext('2d');
+
+  const GS = 20;
+  function getPos(e) {
+    const rect = posterCanvas.getBoundingClientRect();
+    const scaleX = posterCanvas.width / rect.width;
+    const scaleY = posterCanvas.height / rect.height;
+    const src = e.touches ? e.touches[0] : e;
+    return { x: (src.clientX - rect.left) * scaleX, y: (src.clientY - rect.top) * scaleY };
+  }
+  function onDown(e) {
+    const p = getPos(e);
+    posterStartX = p.x; posterStartY = p.y;
+    savePosterSnapshot();
+    if (posterTool === 'fill') {
+      // single-click fill, no drag needed
+      floodFill(posterCtx, Math.round(p.x), Math.round(p.y), posterColor, posterCanvas.width, posterCanvas.height);
+      posterDrawing = false;
+      return;
+    }
+    posterDrawing = true;
+    if (posterTool === 'draw' || posterTool === 'erase') {
+      posterCtx.beginPath(); posterCtx.moveTo(p.x, p.y);
+      // Dot on click for draw too
+      if (posterTool === 'draw') {
+        posterCtx.strokeStyle = posterColor; posterCtx.lineWidth = posterBrush;
+        posterCtx.lineCap = 'round'; posterCtx.lineJoin = 'round';
+        posterCtx.lineTo(p.x + 0.01, p.y + 0.01); posterCtx.stroke();
+      }
+    } else {
+      posterSnapshot = posterCtx.getImageData(0, 0, posterCanvas.width, posterCanvas.height);
+    }
+  }
+  function onMove(e) {
+    if (!posterDrawing) return;
+    const p = getPos(e);
+    if (posterTool === 'draw') {
+      posterCtx.strokeStyle = posterColor; posterCtx.lineWidth = posterBrush;
+      posterCtx.lineCap = 'round'; posterCtx.lineJoin = 'round';
+      posterCtx.lineTo(p.x, p.y); posterCtx.stroke();
+    } else if (posterTool === 'erase') {
+      const es = posterBrush * 4;
+      posterCtx.clearRect(p.x - es, p.y - es, es*2, es*2);
+    } else if (['rect','circle'].includes(posterTool)) {
+      posterCtx.putImageData(posterSnapshot, 0, 0);
+      const sx = snapToGrid(posterStartX, GS), sy = snapToGrid(posterStartY, GS);
+      const ex = snapToGrid(p.x, GS), ey = snapToGrid(p.y, GS);
+      const w2 = ex - sx, h2 = ey - sy;
+      posterCtx.strokeStyle = posterColor; posterCtx.lineWidth = posterBrush;
+      posterCtx.fillStyle = posterColor + '33';
+      posterCtx.beginPath();
+      if (posterTool === 'rect') posterCtx.rect(sx, sy, w2, h2);
+      else { const r = Math.sqrt(w2*w2+h2*h2)/2; posterCtx.arc(sx+w2/2, sy+h2/2, Math.max(r,2), 0, Math.PI*2); }
+      posterCtx.fill(); posterCtx.stroke();
+    }
+  }
+  function onUp() { posterDrawing = false; }
+
+  posterCanvas.addEventListener('mousedown', onDown);
+  posterCanvas.addEventListener('mousemove', onMove);
+  posterCanvas.addEventListener('mouseup', onUp);
+  posterCanvas.addEventListener('mouseleave', onUp);
+  posterCanvas.addEventListener('touchstart', e => { e.preventDefault(); onDown(e); }, {passive:false});
+  posterCanvas.addEventListener('touchmove', e => { e.preventDefault(); onMove(e); }, {passive:false});
+  posterCanvas.addEventListener('touchend', onUp);
+}
+
+// ——— SKETCH DRAG & DROP PARTS ———
+let _sketchDragEmoji = null;
+function onSketchPartDrag(e, canvasKey) {
+  _sketchDragEmoji = e.currentTarget.dataset.emoji;
+}
+function onSketchDrop(e, canvasKey) {
+  e.preventDefault();
+  if (!_sketchDragEmoji) return;
+  const layer = document.getElementById('sketch-el-' + canvasKey);
+  if (!layer) return;
+  const rect = layer.getBoundingClientRect();
+  // Snap drop position to a small grid for cleaner alignment
+  const gs = 10;
+  const x = Math.round((e.clientX - rect.left - 20) / gs) * gs;
+  const y = Math.round((e.clientY - rect.top - 20) / gs) * gs;
+  addSketchElement(canvasKey, _sketchDragEmoji, x, y);
+  _sketchDragEmoji = null;
+}
+
+const sketchElements = {};
+const sketchSelectedId = {};
+function addSketchElement(key, emoji, x, y) {
+  if (!sketchElements[key]) sketchElements[key] = [];
+  const id = Date.now() + Math.random();
+  const layer = document.getElementById('sketch-el-' + key);
+  if (!layer) return;
+  const ww = layer.offsetWidth || 400, wh = layer.offsetHeight || 220;
+  const size = 44;
+  // Avoid stacking exactly on top of existing parts
+  let nudge = 0;
+  while (nudge < 6) {
+    const tooClose = (sketchElements[key] || []).some(p => Math.abs(p.x - x) < 18 && Math.abs(p.y - y) < 18);
+    if (!tooClose) break;
+    x += 22; y += 12; nudge++;
+  }
+  x = Math.max(0, Math.min(x, ww - size));
+  y = Math.max(0, Math.min(y, wh - size));
+  const el = { id, emoji, x, y, size, rotation: 0, flipH: false, flipV: false };
+  sketchElements[key].push(el);
+  sketchSelectedId[key] = id;
+  renderSketchElements(key);
+}
+
+// ——— Per-element manipulators (mirroring poster controls) ———
+function _findSketchEl(key, id) { return (sketchElements[key] || []).find(e => e.id == id); }
+function rotateSketchEl(key, id, deg) {
+  const el = _findSketchEl(key, id); if (!el) return;
+  el.rotation = ((el.rotation || 0) + deg + 360) % 360;
+  renderSketchElements(key);
+}
+function flipSketchElH(key, id) { const el = _findSketchEl(key, id); if (el) { el.flipH = !el.flipH; renderSketchElements(key); } }
+function flipSketchElV(key, id) { const el = _findSketchEl(key, id); if (el) { el.flipV = !el.flipV; renderSketchElements(key); } }
+function growSketchEl(key, id) { const el = _findSketchEl(key, id); if (el) { el.size = Math.min(120, el.size + 10); renderSketchElements(key); } }
+function shrinkSketchEl(key, id) { const el = _findSketchEl(key, id); if (el) { el.size = Math.max(20, el.size - 10); renderSketchElements(key); } }
+function deleteSketchEl(key, id) {
+  sketchElements[key] = (sketchElements[key] || []).filter(e => e.id != id);
+  if (sketchSelectedId[key] == id) sketchSelectedId[key] = null;
+  renderSketchElements(key);
+}
+
+function renderSketchElements(key) {
+  const layer = document.getElementById('sketch-el-' + key);
+  if (!layer) return;
+  layer.innerHTML = '';
+  layer.style.pointerEvents = 'auto';
+  const selectedId = sketchSelectedId[key];
+
+  (sketchElements[key] || []).forEach(el => {
+    const wrap = document.createElement('div');
+    const isSel = (el.id === selectedId);
+    const rot = el.rotation || 0;
+    wrap.className = 'sketch-element' + (isSel ? ' selected' : '');
+    wrap.style.cssText = `position:absolute;left:${el.x}px;top:${el.y}px;width:${el.size}px;height:${el.size}px;` +
+      `display:flex;align-items:center;justify-content:center;cursor:grab;user-select:none;line-height:1;z-index:${isSel ? 30 : 10};` +
+      `border:2px solid ${isSel ? '#1a73e8' : 'transparent'};border-radius:8px;` +
+      `box-shadow:${isSel ? '0 0 0 2px rgba(26,115,232,0.18)' : 'none'};` +
+      `transform:rotate(${rot}deg);transform-origin:center center;` +
+      `transition:border-color 0.15s, box-shadow 0.15s;touch-action:none;`;
+
+    // Inner span carries the flip transform so flip and rotate compose cleanly
+    const inner = document.createElement('span');
+    const flips = [];
+    if (el.flipH) flips.push('scaleX(-1)');
+    if (el.flipV) flips.push('scaleY(-1)');
+    inner.style.cssText = `display:inline-block;font-size:${Math.round(el.size * 0.78)}px;line-height:1;pointer-events:none;` +
+      (flips.length ? `transform:${flips.join(' ')};` : '');
+    inner.textContent = el.emoji;
+    wrap.appendChild(inner);
+    wrap.title = 'Click to select • Drag to move • Double-click to remove';
+
+    // Controls popup, only shown when selected
+    if (isSel) {
+      const ctrl = document.createElement('div');
+      ctrl.className = 'sk-el-controls';
+      // Counter-rotate the popup so labels stay readable
+      ctrl.style.cssText = `position:absolute;top:-40px;left:50%;transform:translateX(-50%) rotate(${-rot}deg);` +
+        `background:white;border:2px solid #1a73e8;border-radius:16px;padding:4px 5px;display:flex;gap:3px;` +
+        `box-shadow:0 3px 12px rgba(26,115,232,0.25);white-space:nowrap;z-index:35;`;
+      ctrl.innerHTML = `
+        <button class="sk-el-btn" title="Rotate Left" onclick="event.stopPropagation();rotateSketchEl('${key}','${el.id}',-15)">⟲</button>
+        <button class="sk-el-btn" title="Rotate Right" onclick="event.stopPropagation();rotateSketchEl('${key}','${el.id}',15)">⟳</button>
+        <button class="sk-el-btn" title="Flip ↔" onclick="event.stopPropagation();flipSketchElH('${key}','${el.id}')">↔</button>
+        <button class="sk-el-btn" title="Flip ↕" onclick="event.stopPropagation();flipSketchElV('${key}','${el.id}')">↕</button>
+        <button class="sk-el-btn del" title="Delete" onclick="event.stopPropagation();deleteSketchEl('${key}','${el.id}')">✕</button>
+      `;
+      wrap.appendChild(ctrl);
+    }
+
+    // Resize handle (shown when selected)
+    if (isSel) {
+      const handle = document.createElement('div');
+      handle.style.cssText = `position:absolute;bottom:-9px;right:-9px;width:20px;height:20px;background:linear-gradient(135deg,#1a73e8,#0d47a1);border:3px solid white;border-radius:6px;cursor:se-resize;z-index:36;box-shadow:0 3px 10px rgba(26,115,232,0.4);transition:transform 0.15s;`;
+      handle.title = 'Drag to resize';
+      handle.onmouseenter = () => handle.style.transform = 'scale(1.2)';
+      handle.onmouseleave = () => handle.style.transform = 'scale(1)';
+      const startResize = (clientX, eventTarget) => {
+        const startX = clientX, startSize = el.size;
+        const onMove = mv => {
+          const cx = (mv.touches ? mv.touches[0].clientX : mv.clientX);
+          const delta = cx - startX;
+          el.size = Math.max(20, Math.min(140, startSize + delta));
+          wrap.style.width = el.size + 'px';
+          wrap.style.height = el.size + 'px';
+          inner.style.fontSize = Math.round(el.size * 0.78) + 'px';
+        };
+        const onUp = () => {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+          document.removeEventListener('touchmove', onMove);
+          document.removeEventListener('touchend', onUp);
+        };
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+        document.addEventListener('touchmove', onMove, {passive:false});
+        document.addEventListener('touchend', onUp);
+      };
+      handle.addEventListener('mousedown', e => { e.stopPropagation(); startResize(e.clientX); });
+      handle.addEventListener('touchstart', e => { e.stopPropagation(); e.preventDefault(); startResize(e.touches[0].clientX); }, {passive:false});
+      wrap.appendChild(handle);
+    }
+
+    // Selection on click + drag to move (with snap-to-grid on release)
+    const startDrag = (clientX, clientY) => {
+      const layerRect = layer.getBoundingClientRect();
+      const offX = clientX - layerRect.left - el.x;
+      const offY = clientY - layerRect.top - el.y;
+      const ww = layer.offsetWidth, wh = layer.offsetHeight;
+      const onMove = mv => {
+        const cx = (mv.touches ? mv.touches[0].clientX : mv.clientX);
+        const cy = (mv.touches ? mv.touches[0].clientY : mv.clientY);
+        el.x = Math.max(0, Math.min(cx - layerRect.left - offX, ww - el.size));
+        el.y = Math.max(0, Math.min(cy - layerRect.top - offY, wh - el.size));
+        wrap.style.left = el.x + 'px';
+        wrap.style.top = el.y + 'px';
+      };
+      const onUp = () => {
+        // Snap to a 10px grid on release for tidy alignment
+        const gs = 10;
+        el.x = Math.round(el.x / gs) * gs;
+        el.y = Math.round(el.y / gs) * gs;
+        wrap.style.left = el.x + 'px';
+        wrap.style.top = el.y + 'px';
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onUp);
+      };
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      document.addEventListener('touchmove', onMove, {passive:false});
+      document.addEventListener('touchend', onUp);
+    };
+
+    wrap.addEventListener('mousedown', e => {
+      e.stopPropagation();
+      if (e.target.classList.contains('sk-el-btn')) return;
+      sketchSelectedId[key] = el.id;
+      renderSketchElements(key);
+      startDrag(e.clientX, e.clientY);
+    });
+    wrap.addEventListener('touchstart', e => {
+      if (e.target.classList.contains('sk-el-btn')) return;
+      e.stopPropagation(); e.preventDefault();
+      sketchSelectedId[key] = el.id;
+      renderSketchElements(key);
+      startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, {passive:false});
+    wrap.addEventListener('dblclick', e => {
+      e.stopPropagation();
+      deleteSketchEl(key, el.id);
+    });
+
+    layer.appendChild(wrap);
+  });
+
+  // Click empty space to deselect
+  if (!layer._deselectBound) {
+    layer._deselectBound = true;
+    layer.addEventListener('mousedown', ev => {
+      if (ev.target === layer) {
+        sketchSelectedId[key] = null;
+        renderSketchElements(key);
+      }
+    });
+  }
+}
+
+// ——— USE IN POSTER BUTTON ———
+function useSketchInPoster(key) {
+  const canvas = document.getElementById('canvas-' + key);
+  if (!canvas) return;
+  if (!posterCanvas) initPosterCanvas();
+  if (!posterCtx) { alert('Please go to the Create tab first to set up your poster!'); return; }
+  const img = new Image();
+  img.onload = () => {
+    savePosterSnapshot();
+    const w = posterCanvas.width, h = posterCanvas.height;
+    // Place in the middle zone (20%–75%)
+    const targetH = h * 0.55;
+    const targetY = h * 0.20;
+    const scale = Math.min(w * 0.8 / img.width, targetH / img.height);
+    const dx = (w - img.width * scale) / 2;
+    posterCtx.drawImage(img, dx, targetY + (targetH - img.height*scale)/2, img.width * scale, img.height * scale);
+    // Also copy sketch emoji elements to poster
+    (sketchElements[key] || []).forEach(el => {
+      const wrap = document.getElementById('poster-canvas-wrap');
+      const ww = wrap?.offsetWidth || 600;
+      const wh = wrap?.offsetHeight || 520;
+      addPosterElement(el.emoji, Math.min(el.x + 20, ww - 60), Math.min(el.y + h*0.2, wh - 60), el.size);
+    });
+  };
+  img.src = canvas.toDataURL();
+  // Brief success feedback
+  const btn = document.querySelector(`[onclick="useSketchInPoster('${key}')"]`);
+  if (btn) { const orig = btn.innerHTML; btn.innerHTML = '✅ Added!'; btn.style.background='#34a853'; setTimeout(() => { btn.innerHTML = orig; btn.style.background=''; }, 2000); }
+  // Navigate to create tab
+  setTimeout(() => showTab(5), 200);
+}
+
+function setPosterTool(tool) {
+  posterTool = tool;
+  document.querySelectorAll('.poster-tool-btn[id^="ptool-"]').forEach(b => b.classList.remove('active-tool'));
+  const btn = document.getElementById('ptool-' + tool);
+  if (btn) btn.classList.add('active-tool');
+}
+
+function setPosterColor(color, dot) {
+  posterColor = color;
+  // Color dots live inside .poster-toolbar (not .pb-toolbar-row).
+  document.querySelectorAll('.poster-toolbar .color-dot').forEach(d => d.classList.remove('selected'));
+  if (dot) dot.classList.add('selected');
+}
+
+function setPosterBrush(size, btn) {
+  posterBrush = size;
+  document.querySelectorAll('.brush-size-btn').forEach(b => b.classList.remove('selected'));
+  if (btn) btn.classList.add('selected');
+}
+
+function setPosterBg(bg) {
+  const layer = document.getElementById('poster-bg-layer');
+  if (!layer) return;
+  const presets = {
+    sky: 'linear-gradient(180deg,#87ceeb 0%,#e0f7ff 60%,#a8e063 100%)',
+    space: 'linear-gradient(180deg,#0a0a2e 0%,#1a1a5e 50%,#2d0050 100%)',
+    nature: 'linear-gradient(180deg,#a8e063 0%,#56ab2f 40%,#7ec850 70%,#d4f3a0 100%)',
+    dots: 'radial-gradient(circle, #d0e8ff 2px, transparent 2px)',
+  };
+  if (presets[bg]) {
+    layer.style.background = presets[bg];
+    if (bg === 'dots') layer.style.backgroundSize = '24px 24px';
+    else layer.style.backgroundSize = '';
+  } else {
+    layer.style.background = bg;
+    layer.style.backgroundSize = '';
+  }
+}
+
+function addPosterText() {
+  document.getElementById('text-input-overlay').style.display = 'block';
+  document.getElementById('text-overlay-backdrop').style.display = 'block';
+  document.getElementById('text-input-field').focus();
+}
+function cancelTextInput() {
+  document.getElementById('text-input-overlay').style.display = 'none';
+  document.getElementById('text-overlay-backdrop').style.display = 'none';
+}
+function confirmTextInput() {
+  const text = document.getElementById('text-input-field').value.trim();
+  const size = parseInt(document.getElementById('text-size-select').value);
+  cancelTextInput();
+  if (!text || !posterCtx) return;
+  document.getElementById('text-input-field').value = '';
+  savePosterSnapshot();
+  const w = posterCanvas.width, h = posterCanvas.height;
+  // Place text based on size: large goes in title zone, medium in middle, small at bottom
+  let yPos = size >= 36 ? Math.round(h * 0.13) : size >= 24 ? Math.round(h * 0.48) : Math.round(h * 0.88);
+  yPos = snapToGrid(yPos, 20);
+  posterCtx.fillStyle = posterColor;
+  posterCtx.font = `bold ${size}px Nunito, sans-serif`;
+  posterCtx.textAlign = 'center';
+  // Cap text width
+  const maxW = w * 0.88;
+  posterCtx.save();
+  if (posterCtx.measureText(text).width > maxW) {
+    posterCtx.scale(maxW / posterCtx.measureText(text).width, 1);
+    posterCtx.fillText(text, w/2, yPos);
+  } else {
+    posterCtx.fillText(text, w/2, yPos);
+  }
+  posterCtx.restore();
+}
+
+function addPosterEmoji(emoji) {
+  const wrap = document.getElementById('poster-canvas-wrap');
+  const ww = wrap ? wrap.offsetWidth : 600;
+  const wh = wrap ? wrap.offsetHeight : 520;
+  addPosterElement(emoji, ww/2 - 24, wh * 0.48, 48);
+}
+
+function clearPosterCanvas() {
+  if (!confirm('Clear the entire poster?')) return;
+  if (posterCtx) posterCtx.clearRect(0, 0, posterCanvas.width, posterCanvas.height);
+  document.getElementById('poster-bg-layer').style.background = 'white';
+  posterElements = [];
+  selectedElementId = null;
+  renderPosterElements();
+  posterHistory = [];
+}
+
+function uploadPosterImage(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      if (!posterCtx || !posterCanvas) return;
+      savePosterSnapshot();
+      const maxW = posterCanvas.width * 0.75;
+      const maxH = posterCanvas.height * 0.5;
+      const scale = Math.min(maxW / img.width, maxH / img.height);
+      const dx = snapToGrid((posterCanvas.width - img.width * scale) / 2, 20);
+      const dy = snapToGrid(posterCanvas.height * 0.25, 20);
+      posterCtx.drawImage(img, dx, dy, img.width * scale, img.height * scale);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function downloadPosterPNG() {
+  if (!posterCanvas) { alert('Please go to the Create tab first!'); return; }
+  const offscreen = document.createElement('canvas');
+  const wrap = document.getElementById('poster-canvas-wrap');
+  offscreen.width = posterCanvas.width;
+  offscreen.height = posterCanvas.height;
+  const ctx = offscreen.getContext('2d');
+  // Paint background
+  const bg = document.getElementById('poster-bg-layer');
+  const bgStyle = bg.style.background || 'white';
+  if (bgStyle.includes('gradient')) {
+    const tmp = document.createElement('canvas');
+    tmp.width = offscreen.width; tmp.height = offscreen.height;
+    const tmpCtx = tmp.getContext('2d');
+    const grad = tmpCtx.createLinearGradient(0,0,tmp.width,tmp.height);
+    grad.addColorStop(0, '#87ceeb'); grad.addColorStop(1, '#a8e063');
+    tmpCtx.fillStyle = grad; tmpCtx.fillRect(0,0,tmp.width,tmp.height);
+    ctx.drawImage(tmp, 0, 0);
+  } else {
+    ctx.fillStyle = bgStyle || 'white';
+    ctx.fillRect(0,0,offscreen.width,offscreen.height);
+  }
+  ctx.drawImage(posterCanvas, 0, 0);
+  // Draw elements onto offscreen
+  const scaleX = offscreen.width / (wrap.offsetWidth || 600);
+  const scaleY = offscreen.height / (wrap.offsetHeight || 520);
+  ctx.textAlign = 'left';
+  posterElements.forEach(el => {
+    ctx.font = `${el.size * scaleX}px serif`;
+    ctx.fillText(el.emoji, el.x * scaleX, (el.y + el.size * 0.88) * scaleY);
+  });
+  const link = document.createElement('a');
+  link.download = 'my-ai-robot-poster.png';
+  link.href = offscreen.toDataURL('image/png');
+  link.click();
+}
+
+// ===== MINDMAP IDEAS (AI) =====
+async function generateMindmapIdeas() {
+  const btn = document.getElementById('gen-ideas-btn');
+  const status = document.getElementById('gen-ideas-status');
+  btn.classList.add('loading'); btn.textContent = '⏳ Thinking...'; btn.disabled = true;
+  status.style.display = 'flex';
+
+  const ideas = {
+    'mm-hp1': 'Reads books aloud for people who cannot see well',
+    'mm-hp2': 'Helps elderly people remember their medicine',
+    'mm-hp3': 'Gives directions to lost travelers in any language',
+    'mm-pn1': 'Picks up plastic waste in parks and oceans',
+    'mm-pn2': 'Plants seeds and waters trees every day',
+    'mm-sa1': 'Learns from millions of books and pictures',
+    'mm-sa2': 'Understands what people say and writes answers',
+    'mm-eu1': 'Has big colorful buttons for easy pressing',
+    'mm-eu2': 'Speaks slowly and clearly so everyone understands',
+    'mm-le1': 'Gets smarter every time someone uses it',
+    'mm-le2': 'Learns new languages and skills every week',
+    'mm-sf1': 'Never shares private information about anyone',
+    'mm-sf2': 'Treats everyone fairly no matter where they are from',
+    'mm-ex1-title': '🌟 Super Power',
+    'mm-ex1-detail': 'It can translate any language instantly so people from different countries can talk!',
+    'mm-ex2-title': '🔮 Future Plan',
+    'mm-ex2-detail': 'One day it will help people in hard-to-reach places like mountains or islands!'
+  };
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{
+        role: 'user',
+        content: `You help Grade 4 students brainstorm ideas for an AI Robot Helper project. Generate short, simple, exciting ideas for each mindmap branch. Respond ONLY with a JSON object with these exact keys and short child-friendly values (max 12 words each):
+{"mm-hp1":"...","mm-hp2":"...","mm-hp3":"...","mm-pn1":"...","mm-pn2":"...","mm-sa1":"...","mm-sa2":"...","mm-eu1":"...","mm-eu2":"...","mm-le1":"...","mm-le2":"...","mm-sf1":"...","mm-sf2":"...","mm-ex1-title":"one short name","mm-ex1-detail":"two fun sentences","mm-ex2-title":"another short name","mm-ex2-detail":"two fun sentences"}`
+      }]})
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      const text = data.content.map(c => c.text || '').join('');
+      Object.assign(ideas, JSON.parse(text.replace(/```json|```/g, '').trim()));
+    }
+  } catch(e) {}
+
+  for (const [k, v] of Object.entries(ideas)) {
+    await new Promise(r => setTimeout(r, 70));
+    const el = document.getElementById(k);
+    if (el) { el.value = v; el.style.background = '#fffde7'; setTimeout(() => el.style.background = '', 800); }
+  }
+
+  btn.classList.remove('loading'); btn.textContent = '✅ Ideas Generated!';
+  btn.style.background = 'linear-gradient(135deg,#34a853,#1b5e20)';
+  status.style.display = 'none';
+  setTimeout(() => { btn.textContent = '🧠 Generate Ideas'; btn.style.background = ''; btn.disabled = false; }, 3000);
+}
+
+// ===== TEACHER EMAIL =====
+function openTeacherModal() {
+  document.getElementById('teacher-modal').style.display = 'block';
+  document.getElementById('teacher-backdrop').style.display = 'block';
+  // Pre-fill message
+  const team = document.getElementById('team-name').value || 'Our Team';
+  document.getElementById('teacher-message').value = `Hi Teacher,\n\nPlease find our AI Robot Helper project attached.\n\nTeam: ${team}\n\nThank you! 🤖`;
+}
+function closeTeacherModal() {
+  document.getElementById('teacher-modal').style.display = 'none';
+  document.getElementById('teacher-backdrop').style.display = 'none';
+}
+function sendToTeacher() {
+  const email = document.getElementById('teacher-email').value.trim() || '';
+  const team = document.getElementById('team-name').value || 'Our Team';
+  const msg = document.getElementById('teacher-message').value;
+  const subject = encodeURIComponent(`AI Robot Helper Project – ${team}`);
+  const body = encodeURIComponent(msg);
+  window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+  closeTeacherModal();
+}
+
+// ===== SAVE/LOAD =====
+function getAllInputs() {
+  const data = {};
+  document.querySelectorAll('input[type="text"], textarea, select').forEach(el => { if (el.id) data[el.id] = el.value; });
+  document.querySelectorAll('input[type="radio"]:checked').forEach(el => { if (el.name) data['radio_' + el.name] = el.value; });
+  document.querySelectorAll('.check-item').forEach((el, i) => { data['check_' + i] = el.classList.contains('checked'); });
+  data['star_rating'] = currentRating;
+  return data;
+}
+function loadInputs(data) {
+  Object.entries(data).forEach(([k, v]) => {
+    if (k.startsWith('radio_')) { const el = document.querySelector(`input[name="${k.replace('radio_','')}"][value="${v}"]`); if (el) el.checked = true; }
+    else if (k.startsWith('check_')) { const items = document.querySelectorAll('.check-item'); const i = parseInt(k.replace('check_','')); if (items[i] && v) { items[i].classList.add('checked'); const cb = items[i].querySelector('input'); if (cb) cb.checked = true; } }
+    else if (k === 'star_rating') { if (v) setRating(v); }
+    else { const el = document.getElementById(k); if (el) el.value = v; }
+  });
+}
+function autoSave() {
+  try { localStorage.setItem('ai_robot_v4', JSON.stringify(getAllInputs())); } catch(e) {}
+}
+
+// ===== CLEAR PROJECT =====
+function clearProject() {
+  if (!confirm('Are you sure you want to clear everything? All your work will be deleted and cannot be undone!')) return;
+  document.querySelectorAll('input[type="text"], textarea, select').forEach(el => { el.value = ''; });
+  document.querySelectorAll('input[type="radio"]').forEach(el => { el.checked = false; });
+  document.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = false; });
+  document.querySelectorAll('.check-item').forEach(el => { el.classList.remove('checked'); });
+  try { setRating(0); } catch(e) {}
+  document.querySelectorAll('canvas.drawing-canvas').forEach(canvas => {
+    try { const ctx = canvas.getContext('2d'); if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); } catch(e) {}
+  });
+  if (typeof posterCtx !== 'undefined' && posterCtx && typeof posterCanvas !== 'undefined' && posterCanvas) {
+    try {
+      posterCtx.clearRect(0, 0, posterCanvas.width, posterCanvas.height);
+      const bgLayer = document.getElementById('poster-bg-layer');
+      if (bgLayer) bgLayer.style.background = 'white';
+      posterElements = []; selectedElementId = null; renderPosterElements();
+      posterHistory = [];
+    } catch(e) {}
+  }
+  document.querySelectorAll('input[type="file"]').forEach(el => { try { el.value = ''; } catch(e) {} });
+  document.querySelectorAll('.yn-btn').forEach(btn => btn.classList.remove('selected'));
+  try { localStorage.removeItem('ai_robot_v4'); } catch(e) {}
+  showTab(0);
+  const btn = document.getElementById('clear-btn');
+  if (btn) {
+    btn.innerHTML = '✅ Cleared!';
+    btn.style.background = '#34a853';
+    setTimeout(() => { btn.innerHTML = '🗑️ Clear Project'; btn.style.background = '#ff5252'; }, 2000);
+  }
+}
+
+// ===== PDF DOWNLOAD =====
+async function downloadPDF() {
+  document.getElementById('pdf-overlay').style.display = 'flex';
+  await new Promise(r => setTimeout(r, 200));
+
+  const v = k => (document.getElementById(k) || {}).value || '';
+  const team = v('team-name') || 'Our Team';
+
+  // Collect team members
+  let teamRows = '';
+  document.querySelectorAll('#roles-body tr').forEach(tr => {
+    const inputs = tr.querySelectorAll('input, select, textarea');
+    const name = inputs[0] ? inputs[0].value : '';
+    const role = inputs[1] ? inputs[1].value : '';
+    const resp = inputs[2] ? inputs[2].value : '';
+    if (name || role) teamRows += `<tr><td>${name}</td><td>${role}</td><td>${resp}</td></tr>`;
+  });
+
+  // Mindmap content
+  const mmData = ['mm-hp1','mm-hp2','mm-pn1','mm-pn2','mm-sa1','mm-sa2','mm-eu1','mm-eu2','mm-le1','mm-le2','mm-sf1','mm-sf2'].map(k => v(k)).filter(Boolean);
+
+  // Poster canvas image
+  let posterImg = '';
+  if (posterCanvas) {
+    try {
+      const off = document.createElement('canvas');
+      off.width = posterCanvas.width; off.height = posterCanvas.height;
+      const ctx = off.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0,0,off.width,off.height);
+      ctx.drawImage(posterCanvas,0,0);
+      posterImg = off.toDataURL('image/png');
+    } catch(e) {}
+  }
+
+  // Drawing canvases
+  const getCanvasImg = id => { try { const c = document.getElementById(id); return c ? c.toDataURL('image/png') : ''; } catch(e) { return ''; } };
+
+  const evalAnswers = [];
+  document.querySelectorAll('.eval-row').forEach(row => {
+    const q = row.querySelector('.eval-q')?.textContent || '';
+    const sel = row.querySelector('.yn-btn.selected')?.textContent || 'Not answered';
+    evalAnswers.push({q, sel});
+  });
+
+  const html = `<!DOCTYPE html><html><head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: 'Nunito', Arial, sans-serif; margin: 0; padding: 0; color: #1a1a2e; }
+  .cover { background: linear-gradient(135deg,#1a73e8,#0d47a1,#311b92); color: white; padding: 80px 60px; text-align: center; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .cover h1 { font-size: 3rem; margin-bottom: 16px; font-family: Georgia, serif; }
+  .cover h2 { font-size: 1.8rem; margin-bottom: 12px; opacity: 0.9; }
+  .cover p { font-size: 1.2rem; opacity: 0.8; }
+  .robot-icon { font-size: 6rem; margin-bottom: 24px; }
+  .section { page-break-before: always; padding: 48px 60px; }
+  .section h2 { font-size: 1.8rem; color: #1a73e8; border-bottom: 3px solid #d2e3fc; padding-bottom: 10px; margin-bottom: 20px; }
+  .section h3 { font-size: 1.2rem; color: #333; margin: 18px 0 8px; }
+  .answer { background: #f8fbff; border-left: 4px solid #1a73e8; padding: 12px 16px; border-radius: 0 10px 10px 0; margin-bottom: 12px; min-height: 40px; font-size: 1rem; line-height: 1.6; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  th { background: #1a73e8; color: white; padding: 12px 14px; text-align: left; }
+  td { padding: 10px 14px; border-bottom: 1px solid #e0edff; }
+  tr:nth-child(even) { background: #f0f6ff; }
+  .drawing-img { max-width: 100%; border: 2px solid #d0e8ff; border-radius: 12px; margin: 12px 0; }
+  .mm-item { display: inline-block; background: #f0f6ff; border: 2px solid #b3d4f5; border-radius: 20px; padding: 6px 14px; margin: 4px; font-size: 0.9rem; }
+  .phase-tag { display: inline-block; background: #1a73e8; color: white; border-radius: 20px; padding: 4px 14px; font-size: 0.85rem; margin-bottom: 10px; }
+  .congrats { background: linear-gradient(135deg,#fff9c4,#fff3e0); border: 2px solid #ffe082; border-radius: 16px; padding: 30px; text-align: center; margin-top: 20px; }
+  .congrats h2 { color: #f57f17; font-size: 2rem; }
+  @media print { .section { page-break-before: always; } }
+</style>
+</head><body>
+
+<div class="cover">
+  <div class="robot-icon">🤖</div>
+  <h1>AI Robot Helper Project</h1>
+  <h2>Team: ${team}</h2>
+  <p>Grade 4 • Design &amp; Technology</p>
+</div>
+
+<div class="section">
+  <div class="phase-tag">👥 Phase 1 – Team Roles</div>
+  <h2>👥 Team Roles</h2>
+  <table><thead><tr><th>Name</th><th>Role</th><th>Responsibilities</th></tr></thead>
+  <tbody>${teamRows || '<tr><td colspan="3">No team members added</td></tr>'}</tbody></table>
+</div>
+
+<div class="section">
+  <div class="phase-tag">❓ Phase 1 – Ask</div>
+  <h2>❓ Ask — The Problem</h2>
+  <h3>What problem will we solve?</h3>
+  <div class="answer">${v('ask-problem') || '—'}</div>
+  <h3>Why do people need help?</h3>
+  <div class="answer">${v('ask-why') || '—'}</div>
+  <h3>Extra Notes:</h3>
+  <div class="answer">${v('ask-notes') || '—'}</div>
+  ${getCanvasImg('canvas-ask') ? `<h3>Drawing:</h3><img class="drawing-img" src="${getCanvasImg('canvas-ask')}">` : ''}
+</div>
+
+<div class="section">
+  <div class="phase-tag">💡 Phase 1 – Imagine</div>
+  <h2>💡 Imagine — Our Ideas</h2>
+  <h3>4 Ways Our Robot Can Help:</h3>
+  <div class="answer">1️⃣ ${v('idea1')} — ${v('idea1-detail')}</div>
+  <div class="answer">2️⃣ ${v('idea2')} — ${v('idea2-detail')}</div>
+  <div class="answer">3️⃣ ${v('idea3')} — ${v('idea3-detail')}</div>
+  <div class="answer">4️⃣ ${v('idea4')} — ${v('idea4-detail')}</div>
+  <h3>Real-Life Examples:</h3>
+  <div class="answer">📍 ${v('example1-place')}: ${v('example1-how')}</div>
+  <div class="answer">📍 ${v('example2-place')}: ${v('example2-how')}</div>
+  <h3>🗺️ Mindmap Ideas:</h3>
+  <div>${mmData.map(d => `<span class="mm-item">${d}</span>`).join('')}</div>
+  ${v('mm-ex1-title') ? `<h3>Extra Idea 1 – ${v('mm-ex1-title')}:</h3><div class="answer">${v('mm-ex1-detail')}</div>` : ''}
+  ${v('mm-ex2-title') ? `<h3>Extra Idea 2 – ${v('mm-ex2-title')}:</h3><div class="answer">${v('mm-ex2-detail')}</div>` : ''}
+</div>
+
+<div class="section">
+  <div class="phase-tag">✏️ Phase 2 – Plan</div>
+  <h2>✏️ Plan — Our Design</h2>
+  ${getCanvasImg('canvas-design1') ? `<h3>Design A:</h3><img class="drawing-img" src="${getCanvasImg('canvas-design1')}">` : ''}
+  ${getCanvasImg('canvas-design2') ? `<h3>Design B:</h3><img class="drawing-img" src="${getCanvasImg('canvas-design2')}">` : ''}
+  <h3>Which design did we choose and why?</h3>
+  <div class="answer">${v('plan-choice') || '—'}</div>
+  <h3>Best features of our design:</h3>
+  <div class="answer">${v('plan-features') || '—'}</div>
+</div>
+
+<div class="section">
+  <div class="phase-tag">🔧 Phase 2 – Create</div>
+  <h2>🔧 Create — AI System</h2>
+  <h3>Who does it help?</h3><div class="answer">${v('create-who') || '—'}</div>
+  <h3>What problem does it solve?</h3><div class="answer">${v('create-problem') || '—'}</div>
+  <h3>What does it do?</h3><div class="answer">${v('create-does') || '—'}</div>
+  <h3>How does it get smart?</h3><div class="answer">${v('create-smart') || '—'}</div>
+  <h3>AI System Flow:</h3>
+  <table><tr><th>📥 Input</th><th>⚙️ AI Process</th><th>📤 Output</th></tr>
+  <tr><td>${v('ai-input') || '—'}</td><td>${v('ai-process') || '—'}</td><td>${v('ai-output') || '—'}</td></tr></table>
+  <h3>Training Data:</h3><div class="answer">${v('ai-training') || '—'}</div>
+  <h3>Fairness &amp; Safety:</h3><div class="answer">${v('ai-fair') || '—'}</div>
+  ${posterImg ? `<h3>🖼️ Our Poster:</h3><img class="drawing-img" src="${posterImg}" style="max-width:100%;">` : ''}
+</div>
+
+<div class="section">
+  <div class="phase-tag">✅ Phase 3 – Test</div>
+  <h2>✅ Test — Evaluation</h2>
+  <table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody>
+  ${evalAnswers.map(a => `<tr><td>${a.q}</td><td>${a.sel}</td></tr>`).join('')}
+  </tbody></table>
+  <h3>Peer Feedback &amp; Improvements:</h3>
+  ${[1,2,3].map(i => v(`fb${i}`) ? `<div class="answer"><strong>Feedback:</strong> ${v('fb'+i)}<br><strong>Improvement:</strong> ${v('im'+i)}</div>` : '').join('')}
+</div>
+
+<div class="section">
+  <div class="phase-tag">⬆️ Phase 3 – Improve</div>
+  <h2>⬆️ Improve — Making it Better</h2>
+  <h3>What worked well?</h3><div class="answer">${v('improve-well') || '—'}</div>
+  <h3>What could be better?</h3><div class="answer">${v('improve-better') || '—'}</div>
+  <h3>What would we do differently?</h3><div class="answer">${v('improve-different') || '—'}</div>
+  ${getCanvasImg('canvas-improve') ? `<h3>Updated Design Drawing:</h3><img class="drawing-img" src="${getCanvasImg('canvas-improve')}">` : ''}
+</div>
+
+<div class="section">
+  <div class="phase-tag">🌟 Phase 4 – Present</div>
+  <h2>🌟 Present — Our Presentation</h2>
+  <h3>Question 1: What does your AI Robot Helper do?</h3><div class="answer">${v('pres-q1') || '—'}</div>
+  <h3>Question 2: How does it work?</h3><div class="answer">${v('pres-q2') || '—'}</div>
+  <h3>Question 3: How did it learn? Is it fair and safe?</h3><div class="answer">${v('pres-q3') || '—'}</div>
+  <h3>Question 4: What would you improve?</h3><div class="answer">${v('pres-q4') || '—'}</div>
+  <h3>Additional Notes:</h3><div class="answer">${v('present-notes') || '—'}</div>
+  <div class="congrats"><h2>🎉 Congratulations!</h2><p style="font-size:1.1rem;color:#7a5000;font-weight:700;">You are an AI Designer! 🤖🌟</p></div>
+</div>
+
+</body></html>`;
+
+  document.getElementById('pdf-overlay').style.display = 'none';
+
+  // Open in new window and trigger print
+  const win = window.open('', '_blank');
+  if (win) {
+    win.document.write(html);
+    win.document.close();
+    setTimeout(() => { win.print(); }, 800);
+  } else {
+    // Fallback: download as HTML
+    const blob = new Blob([html], {type:'text/html'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'AI_Robot_Helper_Project.html';
+    a.click();
+    alert('Your project has been downloaded! Open the file and print it as PDF using your browser\'s Print → Save as PDF option.');
+  }
+}
+
+// ===== RIPPLE =====
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.btn-ripple');
+  if (!btn) return;
+  const r = document.createElement('span');
+  r.className = 'ripple';
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  r.style.width = r.style.height = size + 'px';
+  r.style.left = (e.clientX - rect.left - size/2) + 'px';
+  r.style.top = (e.clientY - rect.top - size/2) + 'px';
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+});
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  try { const s = localStorage.getItem('ai_robot_v4'); if (s) loadInputs(JSON.parse(s)); } catch(e) {}
+  updateNav();
+  initVisibleCanvases();
+  setInterval(autoSave, 30000);
+});
+</script>
+</body>
+</html>
